@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudos de Caso — Gestão de Processos na Área de Saúde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Jost:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0A0A0A;--ink:#111;--dark:#181818;--panel:#1E1E1E;
+  --border:#2A2A2A;--muted:#444;--smoke:#888;--silver:#AAA;
+  --cream:#F0ECE3;--white:#FAFAFA;
+  --gold:#C9A84C;--gold-lt:#E2C97E;--gold-dk:#8B6914;
+  --green:#1E6B45;--danger:#B03030;--warn:#C07820;--blue:#1A3A5C;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Jost',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:#0A0A0A;color:#AAAAAA;font-family:'Jost',system-ui,sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+::selection{background:#C9A84C;color:#0A0A0A}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#111111}::-webkit-scrollbar-thumb{background:#8B6914;border-radius:2px}
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:4rem 2rem}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(201,168,76,.07),transparent 60%),linear-gradient(180deg,#0A0A0A,#111);z-index:0}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);background-size:60px 60px;z-index:0}
+.hero-content{position:relative;z-index:1;text-align:center;max-width:900px}
+.hero-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:#C9A84C;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);padding:.4rem 1.2rem;margin-bottom:2rem;animation:fadeUp .7s ease both}
+.hero-title{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2.2rem,5.5vw,4.6rem);font-weight:900;line-height:1.05;color:#FAFAFA;margin-bottom:.8rem;animation:fadeUp .7s .12s ease both}
+.hero-title em{font-style:italic;color:#C9A84C}
+.hero-sub{font-size:1rem;color:#888888;max-width:600px;margin:0 auto 2.5rem;animation:fadeUp .7s .24s ease both}
+.case-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;max-width:900px;width:100%;margin:0 auto 2rem;animation:fadeUp .7s .36s ease both}
+.case-card{background:#1E1E1E;border:1px solid #2A2A2A;padding:1.8rem 1.4rem;cursor:pointer;transition:.3s;position:relative;text-align:left}
+.case-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.case-card:nth-child(1)::before{background:#C9A84C}.case-card:nth-child(2)::before{background:#1E6B45}.case-card:nth-child(3)::before{background:#1A3A5C}
+.case-card:hover{background:rgba(255,255,255,.04);transform:translateY(-2px)}
+.case-num{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.14em;margin-bottom:.7rem}
+.case-card:nth-child(1) .case-num{color:#C9A84C}.case-card:nth-child(2) .case-num{color:#1E6B45}.case-card:nth-child(3) .case-num{color:#1A3A5C}
+.case-name{font-family:'Playfair Display',Georgia,serif;font-size:1.1rem;color:#FAFAFA;line-height:1.2;margin-bottom:.5rem;font-weight:700}
+.case-sub{font-size:.8rem;color:#888888;line-height:1.55;margin-bottom:.8rem}
+.case-meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
+.cpill{font-family:'DM Mono',monospace;font-size:.58rem;padding:.18rem .55rem;border:1px solid}
+.case-card:nth-child(1) .cpill{color:#C9A84C;border-color:rgba(201,168,76,.3)}
+.case-card:nth-child(2) .cpill{color:#1E6B45;border-color:rgba(30,107,69,.35)}
+.case-card:nth-child(3) .cpill{color:#1A3A5C;border-color:rgba(26,58,92,.4)}
+#viewer{display:none;min-height:100vh;flex-direction:column;background:#0A0A0A}
+#viewer.active{display:flex}
+.vbar{background:#111111;border-bottom:1px solid #2A2A2A;padding:.65rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:.5rem}
+.vbar-left{display:flex;align-items:center;gap:.8rem}
+.vbar-case{font-family:'DM Mono',monospace;font-size:.68rem;color:#888888}.vbar-case strong{color:#C9A84C}
+.vbar-tabs{display:flex;gap:2px;flex-wrap:wrap}
+.vtab{background:#1E1E1E;border:1px solid #2A2A2A;color:#888888;padding:.35rem .85rem;font-family:'Jost',system-ui,sans-serif;font-size:.72rem;cursor:pointer;transition:.25s}
+.vtab:hover{border-color:#C9A84C;color:#C9A84C}.vtab.active{background:#C9A84C;border-color:#C9A84C;color:#0A0A0A;font-weight:600}
+.vbar-right{display:flex;gap:.4rem}
+.vbtn{background:#1E1E1E;border:1px solid #2A2A2A;color:#888888;padding:.35rem .8rem;font-size:.72rem;cursor:pointer;transition:.25s}.vbtn:hover{border-color:#C9A84C;color:#C9A84C}
+.vcontent{flex:1;max-width:1020px;margin:0 auto;width:100%;padding:2.5rem 2rem 5rem;background:#181818}
+.tab-panel{display:none;animation:fadeIn .3s ease;background:#181818}.tab-panel.active{display:block}
+.ch-hero{position:relative;padding:2.5rem 0 2rem;border-bottom:1px solid #2A2A2A;margin-bottom:2.5rem;overflow:hidden;background:#181818}
+.ch-acc{position:absolute;right:0;top:.5rem;font-family:'Playfair Display',Georgia,serif;font-size:9rem;font-weight:900;color:rgba(201,168,76,.04);line-height:1;pointer-events:none;user-select:none}
+.sec-label{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.18em;color:#C9A84C;margin-bottom:.8rem;display:block}
+.ctitle{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.9rem,3.5vw,3rem);font-weight:700;color:#FAFAFA;line-height:1.1;margin-bottom:.5rem}
+.ctagline{font-size:1rem;color:#888888;line-height:1.65}
+.s2{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;font-weight:700;color:#FAFAFA;margin:2.2rem 0 .9rem;padding-bottom:.45rem;border-bottom:1px solid #2A2A2A;display:flex;align-items:baseline;gap:.7rem}
+.sn{font-family:'DM Mono',monospace;font-size:.62rem;color:#C9A84C}
+p{font-size:.95rem;color:#AAAAAA;line-height:1.85;margin-bottom:.9rem}
+p.lead{font-size:1.05rem;color:#F0ECE3;line-height:1.75;margin-bottom:1.1rem}
+strong.hl{color:#F0ECE3}
+.ibox{background:#1E1E1E;border:1px solid #2A2A2A;padding:.9rem 1.1rem;margin:.9rem 0;font-size:.85rem;display:flex;gap:.8rem;align-items:flex-start;line-height:1.65}
+.ibox.gold{border-left:3px solid #C9A84C}.ibox.green{border-left:3px solid #1E6B45}.ibox.danger{border-left:3px solid #B03030}.ibox.warn{border-left:3px solid #C07820}
+.dilema-box{margin:2rem 0;padding:1.4rem 1.8rem;background:rgba(176,48,48,.07);border:1px solid rgba(176,48,48,.25);border-left:3px solid #B03030}
+.dlabel{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;color:#B03030;margin-bottom:.7rem;font-weight:600}
+.dtext{font-family:'Playfair Display',Georgia,serif;font-size:1.02rem;color:#F0ECE3;line-height:1.7;font-style:italic}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:1.2rem 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:1.2rem 0}
+.gc{background:#1E1E1E;border:1px solid #2A2A2A;padding:1.2rem}
+.gc-n{font-family:'DM Mono',monospace;font-size:1.3rem;color:#C9A84C;margin-bottom:.3rem;font-weight:500}
+.gc-t{font-size:.85rem;font-weight:600;color:#FAFAFA;margin-bottom:.45rem;line-height:1.3}
+.gc-d{font-size:.8rem;color:#888;line-height:1.65;margin:0}
+.gc-sub{font-family:'DM Mono',monospace;font-size:.6rem;color:#444;margin-top:.5rem;display:block;font-style:italic}
+.gc.gt{border-top:2px solid #C9A84C}.gc.gg{border-top:2px solid #1E6B45}.gc.gb{border-top:2px solid #1A3A5C}.gc.gr{border-top:2px solid #B03030}.gc.gw{border-top:2px solid #C07820}
+.stats{display:flex;gap:1px;margin:1.5rem 0;flex-wrap:wrap}
+.stat{flex:1;min-width:110px;background:#111111;border:1px solid #2A2A2A;padding:1rem;text-align:center}
+.stat-v{font-family:'Playfair Display',Georgia,serif;font-size:2rem;font-weight:700;color:#C9A84C;display:block;line-height:1}
+.stat-v.red{color:#B03030}.stat-v.grn{color:#1E6B45}.stat-v.wrn{color:#C07820}
+.stat-l{font-size:.7rem;color:#888;margin-top:.3rem;line-height:1.4}
+.timeline{margin:1.5rem 0;position:relative}
+.tl-item{display:flex;gap:1.2rem;margin-bottom:.9rem;align-items:flex-start;position:relative}
+.tl-item::before{content:'';position:absolute;left:23px;top:36px;bottom:-14px;width:1px;background:#2A2A2A;z-index:0}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:48px;height:48px;border:1px solid #C9A84C;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:.68rem;color:#C9A84C;flex-shrink:0;background:#181818;position:relative;z-index:1}
+.tl-dot.red{border-color:#B03030;color:#B03030}
+.tl-body{flex:1;padding-top:.3rem}
+.tl-t{font-size:.88rem;font-weight:600;color:#FAFAFA;margin-bottom:.2rem}
+.tl-d{font-size:.82rem;color:#888;line-height:1.6;margin:0}
+.tl-d.red{color:#EF9A9A}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;margin:1.2rem 0}
+.persona{background:#1E1E1E;border:1px solid #2A2A2A;overflow:hidden}
+.ph{padding:.7rem 1rem;display:flex;align-items:center;gap:.6rem;background:#1E1E1E}
+.pav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:1.1rem;font-weight:700;flex-shrink:0;color:#0A0A0A}
+.pname{font-size:.83rem;font-weight:600;color:#FAFAFA;line-height:1.2}
+.prole{font-family:'DM Mono',monospace;font-size:.6rem;color:#444;margin-top:.1rem}
+.pb{padding:.8rem 1rem 1rem;background:#1E1E1E}
+.pquote{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:.85rem;color:#F0ECE3;line-height:1.6;margin-bottom:.6rem;padding-left:.7rem;border-left:2px solid #C9A84C}
+.pstance{font-size:.78rem;color:#888;line-height:1.55}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1px;margin:1.2rem 0}
+.rcard{background:#1E1E1E;border:1px solid #2A2A2A;overflow:hidden}
+.rh{padding:.65rem .9rem;background:#1E1E1E}
+.rbadge{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.08em;padding:.18rem .5rem;font-weight:600}
+.rb{padding:.75rem .9rem .9rem;background:#1E1E1E}
+.rname{font-size:.87rem;font-weight:600;color:#FAFAFA;margin-bottom:.4rem}
+.robj{font-size:.78rem;color:#888;line-height:1.55;margin-bottom:.5rem}
+.rkey{font-size:.72rem;color:#C9A84C;font-style:italic;border-top:1px solid #2A2A2A;padding-top:.4rem;margin-top:.4rem}
+.qblock{background:#1E1E1E;border:1px solid #2A2A2A;padding:1.2rem;margin:.6rem 0;cursor:pointer;transition:.25s;display:flex;gap:1rem;align-items:flex-start}
+.qblock:hover{border-color:rgba(201,168,76,.3);background:rgba(201,168,76,.03)}.qblock.open{border-color:#C9A84C}
+.q-num{font-family:'Playfair Display',Georgia,serif;font-size:1.9rem;font-weight:700;color:rgba(201,168,76,.2);line-height:1;flex-shrink:0;width:30px;margin-top:.05rem}
+.qc{flex:1}
+.q-text{font-size:.95rem;color:#F0ECE3;line-height:1.6;font-weight:500;margin:.2rem 0}
+.qphase{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.1em;color:#444444;margin-bottom:.2rem}
+.qtog{color:#444444;font-size:.72rem;flex-shrink:0;margin-top:.2rem;transition:transform .25s}
+.qblock.open .qtog{transform:rotate(180deg)}
+.qrev{display:none;margin-top:.9rem;padding:.9rem 1rem;background:#181818;border-left:2px solid #C9A84C;font-size:.83rem;color:#888888;line-height:1.65}
+.qrev.visible{display:block;animation:fadeIn .25s ease}
+.qrev strong{color:#C9A84C}
+.qth{display:inline-flex;font-family:'DM Mono',monospace;font-size:.6rem;color:#1E6B45;border:1px solid rgba(30,107,69,.35);padding:.12rem .5rem;margin-top:.5rem}
+/* QUESTÕES INDIVIDUAIS */
+.sq-intro{font-size:.83rem;color:#888888;line-height:1.6;margin-bottom:1.4rem;padding:.7rem .9rem;background:#1E1E1E;border-left:2px solid #444444}
+.sq{margin-bottom:1.4rem;background:#1E1E1E;border:1px solid #2A2A2A}
+.sq-hdr{padding:.8rem 1.1rem;background:#111111;border-bottom:1px solid #2A2A2A;display:flex;align-items:flex-start;gap:.8rem}
+.sq-n{font-family:'DM Mono',monospace;font-size:.65rem;color:#C9A84C;min-width:2rem;padding-top:.08rem}
+.sq-q{font-size:.9rem;color:#F0ECE3;line-height:1.6;font-weight:500;flex:1}
+.sq-meta{display:flex;gap:.5rem;flex-wrap:wrap;padding:.5rem 1.1rem;border-bottom:1px solid #2A2A2A}
+.tag{font-family:'DM Mono',monospace;font-size:.58rem;padding:.12rem .45rem;border:1px solid}
+.tag.c{color:#C9A84C;border-color:rgba(201,168,76,.35)}.tag.l{color:#1E6B45;border-color:rgba(30,107,69,.35)}.tag.t{color:#888888;border-color:#2A2A2A}
+.sq-space{padding:.9rem 1.1rem}
+.sq-textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid #2A2A2A;border-left:3px solid rgba(201,168,76,.35);color:#AAAAAA;font-family:'Jost',system-ui,sans-serif;font-size:.88rem;padding:.8rem 1rem;resize:vertical;min-height:110px;line-height:1.65;transition:.2s}
+.sq-textarea:focus{outline:none;border-color:#C9A84C;background:rgba(201,168,76,.04);color:#F0ECE3}
+.sq-textarea::placeholder{color:#444444;font-style:italic;font-size:.8rem}
+.sq-hint{font-family:'DM Mono',monospace;font-size:.6rem;color:#8B6914;margin-top:.5rem;font-style:italic;background:rgba(201,168,76,.06);padding:.3rem .6rem;display:block;border-left:2px solid rgba(201,168,76,.25)}
+/* GABARITO */
+.gbox{background:#1E1E1E;border:1px solid #2A2A2A;border-top:2px solid #C9A84C;padding:1.5rem;margin:1.4rem 0}
+.gtitle{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.14em;color:#C9A84C;margin-bottom:1rem}
+.gi{margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px solid #2A2A2A}
+.gi:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.gq{font-size:.88rem;font-weight:600;color:#FAFAFA;margin-bottom:.4rem}
+.ga{font-size:.83rem;color:#888888;line-height:1.65;margin:0 0 .4rem}
+.gref{font-family:'DM Mono',monospace;font-size:.6rem;color:#C9A84C}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:1.2rem 0;background:#2A2A2A}
+.tcell{background:#1E1E1E;padding:1rem 1.1rem}
+.tlabel{font-family:'Jost',system-ui,sans-serif;font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
+.tcell:nth-child(odd) .tlabel{color:#B03030}.tcell:nth-child(even) .tlabel{color:#1E6B45}
+.tcell p{font-size:.83rem;color:#888888;line-height:1.6;margin:0}
+.cnav{display:flex;justify-content:space-between;align-items:center;padding:2rem 0;margin-top:2rem;border-top:1px solid #2A2A2A}
+.cbtn{background:none;border:1px solid #2A2A2A;color:#888888;padding:.65rem 1.4rem;font-family:'Jost',system-ui,sans-serif;font-size:.78rem;cursor:pointer;transition:.25s;display:flex;align-items:center;gap:.5rem}
+.cbtn:hover{border-color:#C9A84C;color:#C9A84C}.cbtn.p{background:#C9A84C;border-color:#C9A84C;color:#0A0A0A;font-weight:600}.cbtn.p:hover{background:#E2C97E}
+.tbar{display:flex;align-items:center;gap:1.5rem;padding:.9rem 1.5rem;background:#111111;border:1px solid #2A2A2A;margin:1.5rem 0;flex-wrap:wrap}
+.tlbl{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.1em;color:#888888}
+.tdisp{font-family:'DM Mono',monospace;font-size:1.5rem;color:#C9A84C;min-width:72px}
+.tbtns{display:flex;gap:.4rem;margin-left:auto}
+.tbtn{background:none;border:1px solid #2A2A2A;color:#888888;padding:.28rem .7rem;font-size:.7rem;cursor:pointer;transition:.2s}
+.tbtn:hover{border-color:#C9A84C;color:#C9A84C}.tbtn.run{background:#C9A84C;border-color:#C9A84C;color:#0A0A0A}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:768px){.case-cards,.grid2,.grid3,.tgrid,.pgrid,.rgrid{grid-template-columns:1fr}.vcontent{padding:1.5rem 1rem}.vbar-tabs{display:none}}
+</style>
+</head>
+<body>
+<section id="landing">
+<div class="hero-bg"></div><div class="hero-grid"></div>
+<div class="hero-content">
+  <div class="hero-tag">MBA em Gestão de Saúde · IBMEC / A.C. Camargo Cancer Center</div>
+  <h1 class="hero-title">Estudos de Caso<br><em>com Dilemas Reais</em></h1>
+  <p class="hero-sub">Três cenários hospitalares completos — narrativa rica, personagens, questões individuais escritas, discussão em grupos e gabarito do professor.</p>
+  <div class="case-cards">
+    <div class="case-card" onclick="openCase(0)">
+      <div class="case-num">CASO 01 · AULA 1</div>
+      <div class="case-name">"O Hospital dos Três Turnos"</div>
+      <div class="case-sub">Mesmo processo, três culturas, um paciente morto. Padronizar mata a autonomia clínica — ou protege o médico?</div>
+      <div class="case-meta"><span class="cpill">Gestão de Processos</span><span class="cpill">TIMWOODS</span><span class="cpill">SEFTI</span><span class="cpill">45 min</span></div>
+    </div>
+    <div class="case-card" onclick="openCase(1)">
+      <div class="case-num">CASO 02 · AULA 2</div>
+      <div class="case-name">"O Mapa que Ninguém Olha"</div>
+      <div class="case-sub">R$ 380k investidos, 47 processos mapeados, nota 9,2 no treinamento. Doze meses depois — zero implementado.</div>
+      <div class="case-meta"><span class="cpill">Ciclos BPM</span><span class="cpill">Implementação</span><span class="cpill">Kaizen</span><span class="cpill">50 min</span></div>
+    </div>
+    <div class="case-card" onclick="openCase(2)">
+      <div class="case-num">CASO 03 · AULA 3</div>
+      <div class="case-name">"O Projeto Perfeito no Papel"</div>
+      <div class="case-sub">Gerente PMP, orçamento aprovado, metodologia impecável. O cancelamento cirúrgico foi de 18% para 22%.</div>
+      <div class="case-meta"><span class="cpill">Gestão de Projetos</span><span class="cpill">Riscos</span><span class="cpill">PMBOK</span><span class="cpill">50 min</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div id="viewer">
+<div class="vbar">
+  <div class="vbar-left">
+    <button class="vbtn" onclick="closeViewer()">← Casos</button>
+    <div class="vbar-case" id="vbarCase"><strong>Caso 01</strong> · O Hospital dos Três Turnos</div>
+  </div>
+  <div class="vbar-tabs">
+    <button class="vtab active" onclick="switchTab('narrativa')">Narrativa</button>
+    <button class="vtab" onclick="switchTab('personagens')">Personagens</button>
+    <button class="vtab" onclick="switchTab('questoes')">Questões Individuais</button>
+    <button class="vtab" onclick="switchTab('grupos')">Grupos</button>
+    <button class="vtab" onclick="switchTab('gabarito')">Gabarito</button>
+  </div>
+  <div class="vbar-right">
+    <button class="vbtn" id="btnPrev" onclick="prevCase()">← Anterior</button>
+    <button class="vbtn" id="btnNext" onclick="nextCase()">Próximo →</button>
+  </div>
+</div>
+<div class="vcontent" id="vcontent">
+
+<!-- ═══════════════════ CASO 0 ═══════════════════ -->
+<div id="case-0" style="display:block">
+
+<!-- NARRATIVA -->
+<div class="tab-panel active" data-tab="narrativa">
+<div class="ch-hero"><div class="ch-acc">01</div>
+<span class="sec-label">CASO 01 · AULA 1 · GESTÃO DE PROCESSOS</span>
+<div class="ctitle">"O Hospital dos Três Turnos"</div>
+<div class="ctagline">Padronização de processo versus autonomia clínica — e o paciente que ficou no meio.</div>
+</div>
+<div class="ibox gold"><span>⏱</span><div><strong style="color:var(--gold)">Dinâmica:</strong> 45 min — 10 min leitura individual → 15 min questões escritas individuais → 15 min grupos → 5 min plenário. Material: esta página + folha de respostas.</div></div>
+
+<h2 class="s2"><span class="sn">1.1</span> O Hospital e seu Contexto</h2>
+<p class="lead">O <strong class="hl">Hospital Regional São Benedito (HRSB)</strong> é uma instituição pública com 280 leitos, situada em uma capital do Nordeste brasileiro. Inaugurado em 1987, passou por duas reformas estruturais e, na última acreditação ONA em 2019, obteve Nível 1 com ressalvas — incluindo a ausência de protocolos de triagem padronizados e auditáveis. O próximo ciclo de avaliação está marcado para 90 dias a partir de hoje.</p>
+<p>O HRSB atende em média 1.200 pacientes/dia entre PS, ambulatório e internação. O PS responde por 34% da receita e concentra 68% das queixas de ouvidoria. O hospital opera com três turnos de 8 horas, cada um com coordenador médico e de enfermagem próprios, contratados em épocas distintas por gestões diferentes. O RH registra dificuldade crescente de recrutamento de plantonistas, e pesquisas de ambiente identificam o hospital como "desorganizado" e "sem padronização de conduta" — palavras dos próprios residentes nos formulários de saída.</p>
+
+<div class="stats">
+  <div class="stat"><span class="stat-v">280</span><span class="stat-l">leitos</span></div>
+  <div class="stat"><span class="stat-v">1.200</span><span class="stat-l">pacientes/dia</span></div>
+  <div class="stat"><span class="stat-v">34%</span><span class="stat-l">receita via PS</span></div>
+  <div class="stat"><span class="stat-v wrn">42%</span><span class="stat-l">fichas incompletas<br>Turno C</span></div>
+  <div class="stat"><span class="stat-v red">3×</span><span class="stat-l">reinternação 30d<br>Turno C vs. A</span></div>
+  <div class="stat"><span class="stat-v red">23%</span><span class="stat-l">receita em risco<br>sem acreditação ONA</span></div>
+</div>
+
+<h2 class="s2"><span class="sn">1.2</span> Os Três Turnos — Três Culturas</h2>
+<div class="grid3">
+  <div class="gc gt">
+    <div class="gc-n">TURNO A</div>
+    <div class="gc-t">Dr. Henrique Cavalcante · 22 anos · HC/SP</div>
+    <p class="gc-d">Implementou o Protocolo Manchester integral há 18 meses. Ficha 100% preenchida. Tempo médio de triagem: 6 minutos. Dois residentes do seu turno já publicaram artigos sobre redução de eventos adversos.</p>
+    <span class="gc-sub">"O formulário não engessa o médico — ele libera o médico das variáveis que não precisam ser decididas de novo toda vez."</span>
+  </div>
+  <div class="gc gw">
+    <div class="gc-n">TURNO B</div>
+    <div class="gc-t">Dra. Lúcia Fonseca · 15 anos no hospital</div>
+    <p class="gc-d">Usa o Manchester como guia orientador, não como obrigação. Permite avaliação antes do preenchimento da ficha completa. Dados às vezes incompletos, mas tempo de decisão reduzido em casos típicos. Dois filhos no grupo cooperativo do Dr. Marcos — conflito de interesse nunca mencionado abertamente.</p>
+    <span class="gc-sub">"Formulário não substitui olho clínico. Para o residente, sim. Para quem tem 12 anos de PS, não."</span>
+  </div>
+  <div class="gc gr">
+    <div class="gc-n">TURNO C</div>
+    <div class="gc-t">Dr. Marcos Andrade · 19 anos · Fundador do cooperativo</div>
+    <p class="gc-d">Recusa o protocolo formal como "burocracia". Cada plantonista define seu próprio fluxo. Fichas incompletas: 42%. Dois eventos sentinela nos últimos 6 meses. Reinternação em 30 dias: 3× maior que o Turno A. Lidera grupo cooperativo com 14 plantonistas em 3 hospitais da cidade.</p>
+    <span class="gc-sub">"Cada paciente é único. Protocolo é para quem não sabe o que está fazendo."</span>
+  </div>
+</div>
+
+<h2 class="s2"><span class="sn">1.3</span> O Incidente que Precipitou a Crise</h2>
+<p>Na terça-feira, dia 14, às 23h40 — 35 minutos após o início do Turno C — um paciente do sexo masculino, 67 anos, hipertenso e diabético, deu entrada no PS com queixa de <strong class="hl">"dor nas costas de início súbito"</strong>, intensidade 6/10, sem irradiação relatada. Caminhava sem dificuldade. O residente plantonista classificou como <em>dor musculoesquelética</em> e encaminhou para a fila de urgência não imediata.</p>
+<p>Às 1h20, o paciente relatou piora da dor à técnica de enfermagem, que comunicou verbalmente ao médico plantonista — sem novo registro em prontuário. Às 3h12, entrou em parada cardiorrespiratória na sala de espera. Reanimação por 22 minutos sem sucesso. O IML confirmou: <strong class="hl">infarto agudo do miocárdio inferior com apresentação atípica</strong> — dor dorsal como sintoma principal, sem dor precordial típica.</p>
+<p>Revisão posterior revelou que o Protocolo Manchester classifica dor dorsal súbita em paciente hipertenso acima de 55 anos como sinal de alerta para síndrome coronariana aguda — exigindo avaliação médica em menos de 30 minutos e ECG imediato. O mesmo perfil havia sido corretamente identificado e tratado pelo Turno A em dois casos similares nos 6 meses anteriores.</p>
+
+<div class="ibox danger"><span>⚠</span><div><strong style="color:var(--danger)">Contexto jurídico:</strong> A família do paciente foi atendida pela advogada do hospital na manhã seguinte. O hospital havia recebido notificação do MP por ausência de protocolo padronizado 4 meses antes — sem nenhuma ação interna até este incidente. A advogada estima alto potencial de responsabilidade civil médica e institucional. O filho do paciente é advogado trabalhista e já contatou especialista em direito médico.</div></div>
+
+<h2 class="s2"><span class="sn">1.4</span> O Contexto Organizacional Completo</h2>
+<div class="grid2">
+  <div class="gc"><div class="gc-t">Financeiro e Acreditação</div><p class="gc-d">Sem renovação da ONA, o HRSB perde contratos com duas operadoras — 23% da receita mensal. Opera com margem EBITDA de 4,2%. A diretora financeira informou que não há reserva para absorver a perda. O deficit de receita colocaria o hospital em zona de risco operacional imediato.</p></div>
+  <div class="gc"><div class="gc-t">Recursos Humanos</div><p class="gc-d">O Dr. Marcos lidera 14 plantonistas do grupo cooperativo. Caso saia, substituição levaria 4 a 6 meses no mercado regional escasso. Durante esse período, o PS operaria com escala reduzida ou horas extras obrigatórias, comprometendo toda a operação.</p></div>
+  <div class="gc"><div class="gc-t">Política Interna</div><p class="gc-d">A diretora clínica, Dra. Renata Amorim, está no cargo há apenas 8 meses. Sabe que um segundo escândalo pode custar o posto. O incidente já é de conhecimento público interno — a imprensa local entrou em contato com a assessoria de comunicação.</p></div>
+  <div class="gc"><div class="gc-t">Evidências de Qualidade</div><p class="gc-d">Checklist OMS: redução de 47% em mortalidade cirúrgica em 8 países. Protocolo Manchester: co-criado com corpo médico de 8 hospitais britânicos, sem rejeição. Case HC/UFPE: padronização reduziu permanência de 12 para 5 dias sem queixa de perda de autonomia clínica.</p></div>
+</div>
+
+<div class="dilema-box">
+<div class="dlabel">O DILEMA CENTRAL</div>
+<div class="dtext">A diretora clínica convoca reunião de urgência na sexta-feira com os três coordenadores, a advogada, o gerente de RH e a diretora financeira. A consultoria de BPM recomendará: padronização total da triagem, checklist obrigatório e auditoria semanal de conformidade vinculada à avaliação de desempenho. O Dr. Marcos já comunicou ao RH que, se a medida for imposta sem negociação, ele e seu grupo não renovarão os contratos em 45 dias. A Dra. Lúcia propõe um "protocolo flexível com nível mínimo de conformidade" — sem especificar o que seria esse mínimo. O hospital tem 90 dias até a visita de acreditação ONA. O que deve ser decidido na sexta-feira?</div>
+</div>
+<div class="cnav"><button class="cbtn" onclick="closeViewer()">← Voltar</button><button class="cbtn p" onclick="switchTab('personagens')">Personagens →</button></div>
+</div><!-- /narrativa caso 0 -->
+
+<!-- PERSONAGENS CASO 0 -->
+<div class="tab-panel" data-tab="personagens">
+<div class="ch-hero"><span class="sec-label">CASO 01 · PERSONAGENS</span><div class="ctitle">Quem é quem no HRSB</div><div class="ctagline">Cada personagem carrega uma perspectiva legítima — e um interesse que não é neutro.</div></div>
+<div class="pgrid">
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--gold)">H</div><div><div class="pname">Dr. Henrique Cavalcante</div><div class="prole">Coord. Turno A · 22 anos · HC/SP</div></div></div><div class="pb"><div class="pquote">"O formulário libera o médico das variáveis que não precisam ser decididas de novo toda vez."</div><p class="pstance">Defende o protocolo por convicção técnica e resultados mensuráveis. Não quer conflito com o Dr. Marcos — mas quer a padronização antes da ONA, pois foi ele quem respondeu pelo hospital na última auditoria e sabe o que está em jogo.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--warn)">L</div><div><div class="pname">Dra. Lúcia Fonseca</div><div class="prole">Coord. Turno B · 15 anos no hospital</div></div></div><div class="pb"><div class="pquote">"Formulário não substitui olho clínico. Para o residente, sim. Para quem tem 12 anos de PS, não."</div><p class="pstance">A posição mais ambígua. Tecnicamente mais próxima do Turno A do que admite, mas politicamente alinhada com o Turno C. Dois filhos no grupo cooperativo do Dr. Marcos — conflito de interesse que ninguém menciona abertamente.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--danger)">M</div><div><div class="pname">Dr. Marcos Andrade</div><div class="prole">Coord. Turno C · Fundador do cooperativo</div></div></div><div class="pb"><div class="pquote">"Cada paciente é único. Protocolo é para quem não sabe o que está fazendo."</div><p class="pstance">A resistência não é apenas filosófica. Protocolo com auditoria tornaria visíveis as 42% de fichas incompletas e os dois eventos sentinela — dados hoje invisíveis. Há interesse concreto em manter a opacidade do processo atual.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--blue)">R</div><div><div class="pname">Dra. Renata Amorim</div><div class="prole">Diretora Clínica · 8 meses no cargo</div></div></div><div class="pb"><div class="pquote">"Preciso de solução que salve o hospital juridicamente, mantenha a escala e passe na ONA. Tenho 90 dias."</div><p class="pstance">Sob pressão simultânea de três frentes: jurídica, regulatória e operacional. Busca o caminho de menor conflito — que nem sempre é o mais correto gerencialmente.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--green)">A</div><div><div class="pname">Dra. Ana Paes</div><div class="prole">Advogada do Hospital</div></div></div><div class="pb"><div class="pquote">"Do ponto de vista jurídico, ausência de protocolo documentado não protege o médico — o expõe."</div><p class="pstance">O argumento mais objetivo da mesa. Processo documentado é a única prova de que o padrão de cuidado foi seguido. Sua presença na reunião é o elemento que pode mudar a posição do Dr. Marcos — se ele ouvir o argumento certo.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--silver)">F</div><div><div class="pname">Família do Paciente</div><div class="prole">João Ferreira, 67 anos · Filho é advogado</div></div></div><div class="pb"><div class="pquote">"Aguardamos mais de três horas. Ninguém reavaliou meu pai. Ninguém explicou nada."</div><p class="pstance">Ausente da reunião de sexta-feira. Mas determinará as consequências jurídicas e reputacionais do que for decidido. Já contatou advogado especializado em direito médico.</p></div></div>
+</div>
+<div class="ibox warn"><span>🔎</span><div><strong style="color:var(--warn)">Para reflexão:</strong> Identifique o interesse oculto de cada personagem. Quem tem a ganhar com o status quo? Quem tem a perder com a padronização — e por quê essa perda pode não ser apenas filosófica?</div></div>
+<div class="cnav"><button class="cbtn" onclick="switchTab('narrativa')">← Narrativa</button><button class="cbtn p" onclick="switchTab('questoes')">Questões Individuais →</button></div>
+</div><!-- /personagens caso 0 -->
+
+<!-- QUESTÕES INDIVIDUAIS CASO 0 -->
+<div class="tab-panel" data-tab="questoes">
+<div class="ch-hero"><span class="sec-label">CASO 01 · QUESTÕES INDIVIDUAIS ESCRITAS</span><div class="ctitle">Responda antes da discussão em grupo</div><div class="ctagline">15 minutos · Individual · Sem consulta aos colegas neste momento.</div></div>
+<div class="sq-intro">Leia o caso completo, incluindo o perfil dos personagens. Cada questão exige mobilização dos conceitos da Aula 1. Escreva nos espaços abaixo ou na folha de respostas distribuída pelo professor. Suas respostas serão retomadas na discussão em grupo.</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q1</span><span class="sq-q">Identifique qual dos 7 componentes de um processo (Gomes, 2006) está sistematicamente ausente ou comprometido no Turno C. Justifique com dados do caso e explique como a ausência desse componente afeta os demais 6.</span></div>
+  <div class="sq-meta"><span class="tag c">Componentes do Processo · Gomes (2006)</span><span class="tag l">Aplicação</span><span class="tag t">3 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="6" style="min-height:168px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Os 7 componentes: entradas, saídas, procedimentos de operação, critérios de controle, recursos humanos, infraestrutura e tecnologia. Qual deles é sistematicamente ignorado no Turno C?</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q2</span><span class="sq-q">Aplique o TIMWOODS ao Turno C: identifique ao menos 4 desperdícios, nomeie o tipo (T, I, M, W, O, O, D, S), descreva como se manifesta concretamente no caso e indique o KPI hospitalar diretamente impactado por cada um.</span></div>
+  <div class="sq-meta"><span class="tag c">TIMWOODS · Lean Healthcare</span><span class="tag l">Análise</span><span class="tag t">4 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="8" style="min-height:224px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Estruture em colunas: Desperdício | Tipo | Manifestação no caso | KPI afetado.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q3</span><span class="sq-q">Calcule o score SEFTI para a situação do Turno C. Atribua nota de 1 a 5 para cada critério com justificativa específica baseada nos dados do caso. Qual é a classificação de prioridade resultante e o que ela implica para a velocidade e o tipo de intervenção?</span></div>
+  <div class="sq-meta"><span class="tag c">Matriz SEFTI · Priorização</span><span class="tag l">Aplicação</span><span class="tag t">3 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="6" style="min-height:168px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ S = Segurança · E = Emergência · F = Facilidade de implementação · T = Tendência de agravamento · I = Investimento necessário. Score máximo: 25.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q4</span><span class="sq-q">O Dr. Marcos argumenta que "cada paciente é único" para justificar a ausência de protocolo. Esse argumento é suficiente? Elabore uma resposta que reconheça a legitimidade parcial do argumento mas demonstre — usando a distinção entre componentes do processo — por que ele não justifica a ausência de padronização da triagem.</span></div>
+  <div class="sq-meta"><span class="tag c">Padronização vs. Autonomia · Nogueira (2003)</span><span class="tag l">Avaliação crítica</span><span class="tag t">3 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="5" style="min-height:140px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Pense: o que o protocolo padroniza — a coleta de informação ou o diagnóstico? A conduta terapêutica permanece sob autonomia do médico?</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q5</span><span class="sq-q">Você é a consultora de BPM responsável pela apresentação na reunião de sexta-feira. Formule a proposta em até 6 linhas: o que será padronizado (escopo mínimo), como garantir a adesão do Dr. Marcos, qual KPI será monitorado nos primeiros 30 dias, quem é o dono do processo e qual argumento usará para o corpo médico resistente.</span></div>
+  <div class="sq-meta"><span class="tag c">Ciclo BPM · Escritório de Processos · Capote (2013)</span><span class="tag l">Síntese propositiva</span><span class="tag t">4 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="6" style="min-height:168px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Uma proposta completa inclui: escopo mínimo não negociável, mecanismo de co-criação, KPI de acompanhamento, dono do processo, prazo de revisão e o argumento jurídico estratégico.</span></div>
+</div>
+
+<div class="cnav"><button class="cbtn" onclick="switchTab('personagens')">← Personagens</button><button class="cbtn p" onclick="switchTab('grupos')">Discussão em Grupos →</button></div>
+</div><!-- /questoes caso 0 -->
+
+<!-- GRUPOS CASO 0 -->
+<div class="tab-panel" data-tab="grupos">
+<div class="ch-hero"><span class="sec-label">CASO 01 · DISCUSSÃO EM GRUPOS</span><div class="ctitle">Papéis, perguntas provocadoras e plenário</div></div>
+<div class="ibox gold"><span>🎯</span><div><strong style="color:var(--gold)">Entregável:</strong> Cada grupo apresenta sua posição em 2 minutos. Plenário de 5 minutos busca proposta única que seja aceita por todos os grupos — incluindo o Dr. Marcos.</div></div>
+<h2 class="s2"><span class="sn">3.1</span> Divisão de Grupos</h2>
+<div class="rgrid">
+  <div class="rcard"><div class="rh" style="background:rgba(201,168,76,.1)"><span class="rbadge" style="background:var(--gold);color:var(--black)">GRUPO 1</span></div><div class="rb"><div class="rname">Consultoria de Processos + Dr. Henrique</div><p class="robj">Defende padronização total. Usa evidências do BPM CBOK, OMS e case HC/UFPE. Precisa vencer o argumento de autonomia com dados concretos.</p><div class="rkey">Âncora: processo padronizado = plataforma segura da decisão clínica — não cerceamento.</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(176,48,48,.1)"><span class="rbadge" style="background:var(--danger);color:var(--white)">GRUPO 2</span></div><div class="rb"><div class="rname">Dr. Marcos e Grupo Cooperativo</div><p class="robj">Defende autonomia clínica. Precisa ser honesto sobre os 42% de fichas e dois eventos sentinela — e encontrar posição que não o exponha mais do que já está.</p><div class="rkey">Âncora: onde termina a autonomia clínica e começa o risco institucional e pessoal?</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(26,58,92,.1)"><span class="rbadge" style="background:var(--blue);color:var(--white)">GRUPO 3</span></div><div class="rb"><div class="rname">Diretoria, Jurídico e Financeiro</div><p class="robj">Equilibra riscos simultâneos: jurídico, ONA (90 dias), RH e financeiro (23% da receita). Precisa de solução exequível dentro do prazo.</p><div class="rkey">Âncora: use SEFTI para demonstrar qual risco tem o maior custo de não ser resolvido.</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(30,107,69,.1)"><span class="rbadge" style="background:var(--green);color:var(--white)">GRUPO 4</span></div><div class="rb"><div class="rname">Família do Paciente + Ouvidoria</div><p class="robj">Representa o cliente final. Avalia o que "valor para o paciente" significa operacionalmente — e o que o hospital deveria ter feito diferente.</p><div class="rkey">Âncora: eficácia = entregar o resultado correto. O processo do Turno C era eficaz para o paciente João?</div></div></div>
+</div>
+<div class="tbar"><span class="tlbl">TEMPORIZADOR</span><span class="tdisp" id="t0">15:00</span><div class="tbtns"><button class="tbtn" onclick="setTimer(0,15)">15</button><button class="tbtn" onclick="setTimer(0,10)">10</button><button class="tbtn run" id="tb0" onclick="toggleTimer(0)">▶ Iniciar</button></div></div>
+<h2 class="s2"><span class="sn">3.2</span> Perguntas para a Discussão</h2>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">1</div><div class="qc"><div class="qphase">ANÁLISE · Componentes do Processo</div><p class="q-text">O que o protocolo Manchester (Turno A) garante que o fluxo livre (Turno C) não garante? Qual componente do processo é padronizado pelo checklist — e qual componente permanece no domínio da autonomia médica?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Resposta esperada:</strong> O protocolo padroniza o <em>critério de controle</em> (Gomes, 2006) — garantindo que informações de risco vital sejam coletadas rastreavelmente, independente de quem está de plantão. O diagnóstico e a conduta terapêutica permanecem sob julgamento médico. O Turno C eliminou a coleta estruturada de informação — não apenas a burocracia. Eliminou a pergunta que teria revelado o padrão atípico de IAM naquele paciente de 67 anos.<div class="qth">Gomes (2006) · 7 Componentes · Slides 3–4, Aula 1</div></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">2</div><div class="qc"><div class="qphase">ANÁLISE · TIMWOODS</div><p class="q-text">Mapeie os desperdícios TIMWOODS do Turno C. Qual é o mais grave em impacto clínico imediato? Qual é o mais invisível — o que ninguém nomeia, mas que todos vivenciam no dia a dia do PS?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Resposta esperada:</strong> <strong>W (Espera)</strong> — mais grave clinicamente: 3h18min sem reavaliação para IAM. Cada 10 minutos adicionais reduz 1% da função ventricular. <strong>S (Subutilização)</strong> — mais invisível: o conhecimento tácito do Dr. Marcos sobre apresentações atípicas nunca foi documentado como processo. Quando ele não está de plantão, esse conhecimento não existe para a organização. Conhecimento que não vira processo não pertence à instituição — pertence à pessoa.<div class="qth">TIMWOODS · Lean Healthcare · Slides 12–13, Aula 1</div></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">3</div><div class="qc"><div class="qphase">PRIORIZAÇÃO · SEFTI</div><p class="q-text">A Dra. Renata tem três problemas simultâneos: incidente jurídico, visita ONA em 90 dias e ameaça do Dr. Marcos. Use a Matriz SEFTI para priorizá-los. Qual deve ser resolvido primeiro — e qual pode, em tese, aguardar?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Pontuação esperada:</strong> Incidente jurídico: S=5, E=5, F=3, T=4, I=4 → ~21 (Crítico). Visita ONA: S=4, E=5, F=3, T=5, I=2 → ~19 (Crítico). Ameaça Dr. Marcos: S=3, E=4, F=2, T=3, I=3 → ~15 (Alta). Os dois primeiros são críticos e interligados — a padronização resolve simultaneamente o risco jurídico e o risco de acreditação. O RH é urgente mas de menor criticidade imediata. Detalhe: I baixo na visita ONA revela que o custo de implementação do checklist é próximo a zero — a resistência cria ilusão de alto investimento.<div class="qth">Matriz SEFTI · Slide 8, Aula 2</div></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">4</div><div class="qc"><div class="qphase">SÍNTESE · Proposta Integrativa</div><p class="q-text">Formule a proposta que será apresentada na reunião de sexta-feira. Ela precisa ser: (a) aceitável para o Dr. Marcos, (b) satisfatória para a ONA, (c) defensável juridicamente. O que é negociável — e o que absolutamente não é?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Proposta ideal inclui:</strong> (1) Co-criar o protocolo mínimo com os 3 coordenadores — não impor o Turno A; (2) Não negociável: registro dos campos de risco vital (dor dorsal, PA, saturação) — exigência ONA e escudo jurídico; (3) Negociável: formato, sequência, periodicidade de auditoria, exceções documentadas; (4) Argumento para o Dr. Marcos: sem protocolo documentado, ele é o mais exposto em litígio — não o hospital; (5) KPI nos 30 dias: % de fichas com campos críticos preenchidos por turno, visível para todos.<div class="qth">Ciclo BPM · Capote (2013) · Nogueira (2003)</div></div></div>
+<div class="cnav"><button class="cbtn" onclick="switchTab('questoes')">← Questões</button><button class="cbtn p" onclick="switchTab('gabarito')">Gabarito →</button></div>
+</div><!-- /grupos caso 0 -->
+
+<!-- GABARITO CASO 0 -->
+<div class="tab-panel" data-tab="gabarito">
+<div class="ch-hero"><span class="sec-label">CASO 01 · GABARITO DO PROFESSOR</span><div class="ctitle">Síntese, respostas esperadas e tensões</div></div>
+<div class="ibox danger"><span>🔒</span><div>Uso exclusivo do professor. Não projetar durante a atividade dos grupos.</div></div>
+<h2 class="s2"><span class="sn">G.1</span> Gabarito das Questões Individuais</h2>
+<div class="gbox">
+<div class="gtitle">RESPOSTAS ESPERADAS — QUESTÕES INDIVIDUAIS</div>
+<div class="gi"><div class="gq">Q1 — Componente ausente no Turno C</div><p class="ga">O componente ausente é o <strong>critério de controle</strong> — padrões de desempenho que permitem mensurar resultados e auditar o processo. Sem critério de controle, o processo se torna opaco: o gestor não sabe o que acontece, o auditor não tem nada a verificar e o médico não tem parâmetro comparativo. A ausência compromete: a qualidade das saídas (laudo/diagnóstico baseado em informação incompleta), a rastreabilidade tecnológica (sem registro estruturado, o BPMS não consegue monitorar) e a capacidade de treinamento dos novos plantonistas (sem padrão documentado, a formação depende do que o plantonista mais velho quis transmitir). Os 7 componentes são interdependentes — retirar um afeta todos os demais.</p><div class="gref">Gomes (2006) · Slides 3–4, Aula 1</div></div>
+<div class="gi"><div class="gq">Q2 — TIMWOODS no Turno C (mínimo: 4 tipos)</div><p class="ga"><strong>D (Defeitos):</strong> 42% de fichas incompletas geram retrabalho (repetir coleta de histórico) e risco clínico direto. KPI: taxa de eventos adversos. <strong>W (Espera):</strong> 3h18min sem reavaliação para quadro de IAM. KPI: tempo de espera no PS por categoria de risco. <strong>S (Subutilização):</strong> expertise do Dr. Marcos sobre apresentações atípicas nunca documentada como processo — capital intelectual que desaparece quando ele sai. KPI: taxa de diagnósticos corretos por turno. <strong>O (Processamento extra):</strong> cada plantonista reinventa o fluxo a cada plantão — energia cognitiva desperdiçada em decisões que deveriam ser protocolares. Excelência inclui também: <strong>T (Transporte)</strong> — informação verbal de piora sem rastreabilidade no sistema percorre "caminho invisível".</p><div class="gref">TIMWOODS · Lean Healthcare · Slides 12–13, Aula 1</div></div>
+<div class="gi"><div class="gq">Q3 — Score SEFTI para o Turno C</div><p class="ga">S=5 (evento sentinela com morte do paciente), E=5 (90 dias para ONA — urgência real e impostergável), F=2 (resistência alta do Dr. Marcos e do grupo cooperativo — 14 plantonistas), T=5 (tendência de novos eventos com o crescimento do volume do PS), I=1 (checklist Manchester tem custo de implantação próximo a zero — a dificuldade é humana, não financeira nem tecnológica). Score total: 18/25 → <strong>Prioridade Crítica</strong>. O destaque pedagógico central: I=1 revela que a resistência cria a percepção de alto investimento quando o custo real é exclusivamente de gestão de mudança. O checklist é uma folha de papel — o problema é cultural, não orçamentário.</p><div class="gref">Matriz SEFTI · Slide 8, Aula 2</div></div>
+<div class="gi"><div class="gq">Q4 — Resposta ao argumento "cada paciente é único"</div><p class="ga">O argumento é parcialmente legítimo para a conduta terapêutica — e irrelevante para a coleta estruturada de informação de risco. O protocolo Manchester não padroniza o diagnóstico: padroniza a pergunta que precisa ser feita. Define que dor dorsal súbita em hipertenso acima de 55 anos deve acionar protocolo de síndrome coronariana — a conduta (trombolítico, AAS, cateterismo) continua sendo decisão médica individual. Analogia: o checklist cirúrgico da OMS não diz ao cirurgião como operar. Diz que ele deve verificar se o paciente é o correto, se a lateralidade está marcada, se há alergias. Essa informação qualquer cirurgião desejaria ter — e o checklist garante que ela seja sempre coletada.</p><div class="gref">Nogueira (2003) · Slides 6, 17, Aula 2</div></div>
+<div class="gi"><div class="gq">Q5 — Proposta para a reunião de sexta-feira</div><p class="ga">Elementos mínimos de uma proposta completa: (1) Escopo não negociável: campos de risco vital obrigatoriamente preenchidos — dor dorsal, PA, saturação, frequência cardíaca — exigência ONA e escudo jurídico; (2) Escopo negociável: formato do checklist, sequência dos campos, periodicidade de auditoria, exceções documentadas com justificativa; (3) Co-criação: workshop de 2h com os 3 coordenadores para co-autoria do protocolo mínimo — co-autoria gera adesão; (4) KPI 30 dias: % de fichas com campos críticos preenchidos por turno, visível publicamente; (5) Dono do processo: Dra. Renata com autonomia de auditoria quinzenal; (6) Argumento para o Dr. Marcos: sem protocolo documentado, em caso de litígio, o ônus da prova recai sobre ele — não sobre o hospital. O checklist o protege mais do que o expõe.</p><div class="gref">Ciclo BPM · Capote (2013) · Escritório de Processos</div></div>
+</div>
+
+<h2 class="s2"><span class="sn">G.2</span> Tensões a Explorar no Plenário</h2>
+<div class="tgrid">
+  <div class="tcell"><div class="tlabel">Tensão 1 — A Posição da Dra. Lúcia</div><p>"Protocolo flexível com nível mínimo de conformidade" sem especificação não é compromisso — é ausência de processo com aparência de solução. Provocar: qual é o mínimo exatamente? Quem audita o cumprimento desse mínimo? Quem responde quando o mínimo não é respeitado?</p></div>
+  <div class="tcell"><div class="tlabel">Tensão 2 — O Interesse Oculto do Dr. Marcos</div><p>Protocolo com auditoria tornaria auditáveis as 42% de fichas incompletas e os dois eventos sentinela — dados hoje completamente invisíveis. Há interesse concreto em manter a opacidade. Provocar: "quem se beneficia com o status quo atual? É uma questão filosófica ou também uma questão de exposição?"</p></div>
+  <div class="tcell"><div class="tlabel">Tensão 3 — O Argumento Jurídico como Aliado</div><p>Sem protocolo documentado, o Dr. Marcos é o mais exposto em litígio — não o hospital. A ausência de registro transfere o ônus da prova para o médico. O professor deve reservar esse argumento para o segundo turno da discussão, após o grupo ter explorado a tensão de autonomia por conta própria.</p></div>
+  <div class="tcell"><div class="tlabel">Tensão 4 — 90 Dias vs. Co-criação Ideal</div><p>O prazo da ONA não permite a co-criação ideal (que levaria 60–90 dias com ciclos de feedback). Qual é o protocolo mínimo viável que satisfaz a ONA em 30 dias e pode ser refinado com o Dr. Marcos nos 60 dias seguintes? Há diferença entre o protocolo ideal e o protocolo necessário para as próximas 12 semanas?</p></div>
+</div>
+<div class="cnav"><button class="cbtn" onclick="switchTab('grupos')">← Grupos</button><button class="cbtn p" onclick="nextCase()">Caso 02 →</button></div>
+</div><!-- /gabarito caso 0 -->
+</div><!-- /case-0 -->
+
+<!-- ═══════════════════ CASO 1 ═══════════════════ -->
+<div id="case-1" style="display:none">
+
+<!-- NARRATIVA CASO 1 -->
+<div class="tab-panel active" data-tab="narrativa">
+<div class="ch-hero"><div class="ch-acc">02</div>
+<span class="sec-label">CASO 02 · AULA 2 · METODOLOGIA E CICLOS BPM</span>
+<div class="ctitle">"O Mapa que Ninguém Olha"</div>
+<div class="ctagline">Quando o trabalho técnico é irrepreensível — e o resultado é zero. O que falhou?</div>
+</div>
+<div class="ibox gold"><span>⏱</span><div><strong style="color:var(--gold)">Dinâmica:</strong> 50 min — 10 min leitura → 20 min questões individuais → 15 min grupos → 5 min plenário com diagnóstico coletivo.</div></div>
+
+<h2 class="s2"><span class="sn">1.1</span> O Hospital e a Decisão de Modernizar</h2>
+<p class="lead">O <strong class="hl">Hospital Universitário Santa Clara (HUSC)</strong> é uma instituição federal com 420 leitos, vinculada a uma universidade pública do interior de Minas Gerais. Fundado em 1974, o hospital serve como campo de prática para seis cursos de saúde e atende exclusivamente pacientes do SUS. Após dois anos consecutivos de deficit operacional — R$ 3,2 milhões em 2021 e R$ 4,8 milhões em 2022 — a reitoria e o MEC pressionaram a nova diretoria a apresentar um plano de eficiência até o final de 2023.</p>
+<p>Em março de 2023, o diretor administrativo, Prof. Dr. Eduardo Menezes, contratou consultoria especializada em BPM hospitalar. O contrato previa mapeamento de processos críticos, redesenho dos fluxos prioritários, treinamento das equipes e relatório com recomendações. Orçamento: R$ 380.000. Prazo: 12 meses. A decisão foi recebida com entusiasmo pela reitoria — e com ceticismo silencioso pelos gestores operacionais.</p>
+
+<div class="stats">
+  <div class="stat"><span class="stat-v">420</span><span class="stat-l">leitos</span></div>
+  <div class="stat"><span class="stat-v red">R$4,8M</span><span class="stat-l">deficit em 2022</span></div>
+  <div class="stat"><span class="stat-v">R$380k</span><span class="stat-l">investimento na consultoria</span></div>
+  <div class="stat"><span class="stat-v">47</span><span class="stat-l">processos mapeados</span></div>
+  <div class="stat"><span class="stat-v">9,2/10</span><span class="stat-l">nota média nos treinamentos</span></div>
+  <div class="stat"><span class="stat-v red">0%</span><span class="stat-l">processos implementados</span></div>
+</div>
+
+<h2 class="s2"><span class="sn">1.2</span> O Projeto Mês a Mês</h2>
+<div class="timeline">
+  <div class="tl-item"><div class="tl-dot">M1</div><div class="tl-body"><div class="tl-t">Kickoff — o entusiasmo do início</div><p class="tl-d">Reunião no auditório com 80 pessoas. O Prof. Eduardo apresenta o projeto como "a transformação que vai mudar o HUSC". Slides elaborados, coffee break patrocinado pela reitoria. Os consultores apresentam a metodologia BPM em linguagem acessível. Nenhum cronograma de implementação é apresentado — apenas o cronograma de mapeamento.</p></div></div>
+  <div class="tl-item"><div class="tl-dot">M2</div><div class="tl-body"><div class="tl-t">AS-IS concluído — 47 fluxogramas entregues</div><p class="tl-d">A consultoria entrega os fluxogramas em PDF e PowerPoint. Os gestores de área recebem o material em reunião de 90 minutos, agradecem educadamente e voltam às rotinas. Um coordenador de enfermagem comenta em corredor: "Bonito, mas não sei o que faço com isso". Nenhum processo formal de validação pelos operacionais é realizado.</p></div></div>
+  <div class="tl-item"><div class="tl-dot">M4</div><div class="tl-body"><div class="tl-t">TO-BE aprovado em reunião de 2 horas</div><p class="tl-d">A diretoria aprova os 47 processos redesenhados. Nenhum colaborador operacional está presente. O Prof. Eduardo assina o documento com a frase: "Excelente trabalho". O cronograma de implementação é definido como "a ser elaborado pela equipe interna em colaboração com os consultores" — essa reunião jamais aconteceu.</p></div></div>
+  <div class="tl-item"><div class="tl-dot">M6</div><div class="tl-body"><div class="tl-t">Treinamento nota 9,2 — e zero transferência</div><p class="tl-d">Quatro workshops de 8 horas treinaram 60 colaboradores em BPM, mapeamento e Lean Healthcare. Material excelente. Avaliação de reação: 9,2/10. A avaliação de transferência para a prática — o que mudou no trabalho diário — nunca foi realizada. Uma técnica de enfermagem relata: "Aprendi tudo. Quando voltei ao setor, a chefe disse 'continue fazendo como sempre'. Então continuei."</p></div></div>
+  <div class="tl-item"><div class="tl-dot">M8</div><div class="tl-body"><div class="tl-t">Relatório final de 280 páginas — e adeus</div><p class="tl-d">A consultoria entrega o relatório final. O Prof. Eduardo assina o aceite. Os consultores agradecem e saem. Não há nenhum mecanismo de monitoramento, nenhum indicador para a fase de implementação, nenhum responsável designado por nenhum dos 47 processos.</p></div></div>
+  <div class="tl-item"><div class="tl-dot red">M9</div><div class="tl-body"><div class="tl-t tl-d red">Prof. Eduardo deixa o cargo — o projeto perde seu único patrocinador</div><p class="tl-d red">O Prof. Eduardo é nomeado para comissão nacional do MEC e deixa a direção administrativa. Seu substituto, Prof. Dr. Ricardo Leão, assume sem briefing sobre o projeto de BPM. Ao receber o relatório de 280 páginas, comenta: "Interessante. Quando tiver tempo, leio."</p></div></div>
+  <div class="tl-item"><div class="tl-dot red">M12</div><div class="tl-body"><div class="tl-t">Auditoria interna — o resultado devastador</div><p class="tl-d">Descoberta: <strong class="hl" style="color:var(--danger)">zero por cento dos 47 processos redesenhados foram implementados</strong>. O relatório está na pasta de e-mail de cinco gestores — nenhum abriu após o primeiro acesso. O HUSC opera exatamente como em março de 2023. O deficit de 2023 chegou a R$ 5,1 milhões — o maior da história da instituição.</p></div></div>
+</div>
+
+<h2 class="s2"><span class="sn">1.3</span> O que os Colaboradores Dizem</h2>
+<div class="grid2">
+  <div class="gc gw"><div class="gc-t">"Fizemos o mapa, mas ninguém perguntou se conseguíamos seguir"</div><p class="gc-d">Coordenadora de enfermagem, 14 anos de casa. "Os consultores vieram, desenharam o fluxo com a gente, foi bacana. Mas ninguém mudou nossa rotina depois. Ninguém cobrou. A chefia nunca trouxe de volta o que tinha sido aprovado lá em cima."</p></div>
+  <div class="gc gr"><div class="gc-t">"O relatório ficou na pasta do e-mail"</div><p class="gc-d">Gestor do ambulatório. "Recebi 280 páginas de PDF. Li as primeiras 20. Depois veio a crise de leitos de outubro — surto de dengue — e nunca mais abri. Não havia nada que eu precisasse fazer especificamente."</p></div>
+  <div class="gc gt"><div class="gc-t">"O treinamento foi ótimo. Não mudou nada."</div><p class="gc-d">Técnica de enfermagem. "O workshop foi muito bom. Aprendi VSM, Lean, tudo. Mas quando voltei ao setor, minha chefe disse 'continue fazendo como sempre'. Não havia instrução alguma sobre o que deveria mudar."</p></div>
+  <div class="gc gb"><div class="gc-t">"O TO-BE dependia de um sistema que nunca existiu"</div><p class="gc-d">Analista de TI. "Vários processos redesenhados dependiam de integração entre o sistema de agendamento e o de internação. Isso nunca foi orçado, nunca foi aprovado. O processo novo simplesmente não tinha como ser operacionalizado."</p></div>
+</div>
+
+<div class="dilema-box">
+<div class="dlabel">O DILEMA CENTRAL</div>
+<div class="dtext">A nova gestão tem 6 meses e R$ 80.000 disponíveis para "salvar" o projeto. O Conselho Universitário cobra resultados. Três opções estão sobre a mesa: (A) tentar implementar os 47 processos já mapeados com a equipe interna; (B) iniciar novo ciclo BPM do zero com abordagem diferente; (C) recontrato da consultoria original, que oferece retornar com desconto de 40%. A equipe está desmotivada — muitos acreditam que "essa coisa de processos não funciona na universidade pública". O que você recomendaria?</div>
+</div>
+<div class="cnav"><button class="cbtn" onclick="closeViewer()">← Casos</button><button class="cbtn p" onclick="switchTab('personagens')">Personagens →</button></div>
+</div><!-- /narrativa caso 1 -->
+
+<!-- PERSONAGENS CASO 1 -->
+<div class="tab-panel" data-tab="personagens">
+<div class="ch-hero"><span class="sec-label">CASO 02 · PERSONAGENS</span><div class="ctitle">Os atores do fracasso — e o que os move</div></div>
+<div class="pgrid">
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--blue)">E</div><div><div class="pname">Prof. Dr. Eduardo Menezes</div><div class="prole">Ex-diretor administrativo · Contratou a consultoria</div></div></div><div class="pb"><div class="pquote">"Aprovei o TO-BE. Assinei todos os documentos. Fiz a minha parte."</div><p class="pstance">Partiu para comissão nacional no M9 sem garantir nenhum mecanismo de continuidade. Tecnicamente entregou tudo o que era seu papel como contratante. O problema: era o único fio que conectava o projeto à alta direção — e esse fio se rompeu com sua saída.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--warn)">R</div><div><div class="pname">Prof. Dr. Ricardo Leão</div><div class="prole">Novo diretor · Assumiu no M9</div></div></div><div class="pb"><div class="pquote">"Herdei um relatório de 280 páginas e nenhuma instrução sobre o que fazer com ele."</div><p class="pstance">Não tem hostilidade ao projeto — tem desorientação. Nunca foi briefado, nunca foi incluído. O projeto era do Eduardo, não do hospital. Quando Eduardo saiu, o projeto desapareceu junto.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--gold)">C</div><div><div class="pname">Consultora Líder</div><div class="prole">Sócia da consultoria contratada</div></div></div><div class="pb"><div class="pquote">"Entregamos tudo o que estava no contrato — e mais. A implementação não era nosso escopo."</div><p class="pstance">Tecnicamente correta. O contrato era de diagnóstico e mapeamento, não de transformação. A questão pedagógica: quem deveria ter percebido que esse escopo era insuficiente para o resultado esperado?</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--green)">S</div><div><div class="pname">Sônia (coord. de enfermagem)</div><div class="prole">14 anos de casa · Participou do mapeamento</div></div></div><div class="pb"><div class="pquote">"Ninguém mudou nossa rotina depois. Continuamos fazendo igual."</div><p class="pstance">A voz mais honesta do caso. Participou com entusiasmo do mapeamento, foi ao treinamento, aprendeu. Mas voltou para um ambiente onde nada havia mudado. Representa todos os colaboradores que queriam mudar e não foram dados as condições para isso.</p></div></div>
+</div>
+<div class="cnav"><button class="cbtn" onclick="switchTab('narrativa')">← Narrativa</button><button class="cbtn p" onclick="switchTab('questoes')">Questões →</button></div>
+</div>
+
+<!-- QUESTÕES INDIVIDUAIS CASO 1 -->
+<div class="tab-panel" data-tab="questoes">
+<div class="ch-hero"><span class="sec-label">CASO 02 · QUESTÕES INDIVIDUAIS ESCRITAS</span><div class="ctitle">Responda antes da discussão em grupo</div><div class="ctagline">20 minutos · Individual · Conceitos da Aula 2.</div></div>
+<div class="sq-intro">Leia o caso completo, incluindo os depoimentos dos colaboradores. As questões exigem mobilização dos conceitos da Aula 2 — ciclo BPM de 6 fases, 7 macroetapas e ferramentas de implementação.</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q1</span><span class="sq-q">Mapeie o projeto do HUSC nas 6 fases do Ciclo BPM. Para cada fase, indique se foi realizada, parcialmente realizada ou não realizada — com evidência específica do caso. Em qual fase o projeto travou estruturalmente e por quê as fases seguintes nunca foram ativadas?</span></div>
+  <div class="sq-meta"><span class="tag c">Ciclo BPM · 6 Fases · BPM CBOK</span><span class="tag l">Análise</span><span class="tag t">4 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="8" style="min-height:224px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ As 6 fases: Planejamento → Análise → Desenho → Implementação → Monitoramento → Refinamento. Para cada uma: realizada (R), parcialmente (P) ou não realizada (NR).</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q2</span><span class="sq-q">A aprovação do TO-BE foi feita em reunião de diretoria de 2 horas, sem nenhum colaborador operacional. Em qual das 7 macroetapas do mapeamento esse procedimento viola o princípio do BPM CBOK? Explique a consequência concreta dessa violação no caso do HUSC.</span></div>
+  <div class="sq-meta"><span class="tag c">7 Macroetapas · Validação · BPM CBOK</span><span class="tag l">Análise crítica</span><span class="tag t">3 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="5" style="min-height:140px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ A macroetapa 6 estabelece: "verificar se o processo está sendo executado como deveria, se todos concordam com o fluxo e se há redundâncias." Quem é "todos" nessa etapa?</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q3</span><span class="sq-q">O treinamento obteve nota 9,2/10 de satisfação — mas a avaliação de transferência nunca foi realizada. Explique a diferença entre avaliação de reação (L1) e avaliação de transferência (L3) no modelo Kirkpatrick. Por que nota alta de satisfação com o curso pode coexistir com zero mudança de prática no trabalho?</span></div>
+  <div class="sq-meta"><span class="tag c">Avaliação de Treinamento · Kirkpatrick</span><span class="tag l">Compreensão conceitual</span><span class="tag t">3 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="5" style="min-height:140px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Kirkpatrick: L1 Reação (satisfação com o curso) → L2 Aprendizagem → L3 Comportamento/Transferência (mudança na prática) → L4 Resultado. O HUSC avaliou apenas o L1.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q4</span><span class="sq-q">Liste as 5 condições estruturais ausentes no projeto do HUSC. Para cada condição ausente, explique por que ela era necessária E como deveria ter sido implementada antes do início da fase de treinamento.</span></div>
+  <div class="sq-meta"><span class="tag c">Escritório de Processos · Capote (2013) · Gestão de Mudança</span><span class="tag l">Síntese diagnóstica</span><span class="tag t">5 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="8" style="min-height:224px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Pistas: dono do processo, validação com operacionais, contexto de trabalho preparado antes do treinamento, tecnologia disponível, mecanismo de continuidade independente do patrocinador.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q5</span><span class="sq-q">Com R$ 80.000 e 6 meses, você recomendaria a opção A (implementar os 47 mapeados), B (novo ciclo BPM) ou C (recontrato da consultoria)? Justifique sua escolha. Em seguida, use SEFTI para selecionar o primeiro processo a implementar dentre os 47 já mapeados — e descreva o kaizen event dos primeiros 5 dias.</span></div>
+  <div class="sq-meta"><span class="tag c">SEFTI · Kaizen · Priorização</span><span class="tag l">Proposta fundamentada</span><span class="tag t">5 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="6" style="min-height:168px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Proposta completa: qual opção + por que descartou as outras + processo escolhido com score SEFTI + mecanismo de implementação (kaizen event) + KPI de acompanhamento em 30 dias.</span></div>
+</div>
+
+<div class="cnav"><button class="cbtn" onclick="switchTab('personagens')">← Personagens</button><button class="cbtn p" onclick="switchTab('grupos')">Grupos →</button></div>
+</div>
+
+<!-- GRUPOS CASO 1 -->
+<div class="tab-panel" data-tab="grupos">
+<div class="ch-hero"><span class="sec-label">CASO 02 · DISCUSSÃO EM GRUPOS</span><div class="ctitle">As 5 falhas e o plano de 90 dias</div></div>
+<div class="ibox gold"><span>🎯</span><div><strong style="color:var(--gold)">Entregável:</strong> Cada grupo apresenta diagnóstico das 5 falhas + plano de 90 dias. Turma vota na proposta mais robusta — critério: exequível em 6 meses com R$ 80k, com KPI verificável e sem depender de uma única pessoa.</div></div>
+<div class="rgrid">
+  <div class="rcard"><div class="rh" style="background:rgba(201,168,76,.1)"><span class="rbadge" style="background:var(--gold);color:var(--black)">GRUPO 1</span></div><div class="rb"><div class="rname">Novo Diretor Operacional</div><p class="robj">Decide entre as 3 opções com R$ 80k e 6 meses. Precisa convencer o Conselho. Qual é o critério de escolha do primeiro processo? Como garante que o fracasso não se repete?</p><div class="rkey">Em qual fase do ciclo BPM o projeto anterior travou? O mapeamento de 47 processos ainda tem valor?</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(30,107,69,.1)"><span class="rbadge" style="background:var(--green);color:var(--white)">GRUPO 2</span></div><div class="rb"><div class="rname">Consultoria Original</div><p class="robj">Defende que o trabalho técnico foi irrepreensível. A falha foi de gestão de mudança interna. Propõe retornar para a fase de implementação com escopo claro.</p><div class="rkey">Diferença entre escopo de contrato (mapeamento) e escopo de transformação (implementação e cultura).</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(176,48,48,.1)"><span class="rbadge" style="background:var(--danger);color:var(--white)">GRUPO 3</span></div><div class="rb"><div class="rname">Líderes Operacionais</div><p class="robj">Coordenadores de turno, gestores de área. Desmotivados — já viram esse filme. O que precisa ser diferente desta vez para que acreditem e adiram ativamente?</p><div class="rkey">O que criou a desmotivação? O que a desfaz? Qual é a primeira ação concreta que reconstruiria a credibilidade?</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(26,58,92,.1)"><span class="rbadge" style="background:var(--blue);color:var(--white)">GRUPO 4</span></div><div class="rb"><div class="rname">Conselho Universitário</div><p class="robj">R$ 380k gastos, deficit crescendo, resultado zero. Qual a garantia desta vez? Qual o ROI esperado e em que prazo? Que mecanismo de controle o Conselho terá sobre a implementação?</p><div class="rkey">Como calcular e comunicar o retorno de uma intervenção em processos hospitalares?</div></div></div>
+</div>
+<div class="tbar"><span class="tlbl">TEMPORIZADOR</span><span class="tdisp" id="t1">15:00</span><div class="tbtns"><button class="tbtn" onclick="setTimer(1,15)">15</button><button class="tbtn" onclick="setTimer(1,10)">10</button><button class="tbtn run" id="tb1" onclick="toggleTimer(1)">▶ Iniciar</button></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">1</div><div class="qc"><div class="qphase">ANÁLISE · Ciclo BPM</div><p class="q-text">Em qual fase do ciclo BPM o projeto travou? Por que as fases de Implementação, Monitoramento e Refinamento nunca foram ativadas — mesmo com todos os documentos entregues e aprovados?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Resposta:</strong> O projeto completou Fases 1–3 com qualidade técnica. A Fase 4 (Implementação) nunca foi estruturada: sem responsável designado, sem cronograma de transição por processo, sem orçamento para BPMS, sem instrução operacional para as chefias intermediárias. As Fases 5 e 6 são consequências diretas — não havia nada para monitorar nem para refinar. O ciclo BPM foi interrompido no exato momento em que deveria começar a produzir resultado.<div class="qth">BPM CBOK · 6 Fases · Slides 2–3, Aula 2</div></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">2</div><div class="qc"><div class="qphase">ANÁLISE · Patrocinador e Estrutura</div><p class="q-text">O Prof. Eduardo saiu no mês 9 e o projeto morreu junto. O que isso revela sobre a arquitetura de governança do projeto? Como um escritório de processos interno teria evitado esse colapso?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Resposta:</strong> O projeto dependia de uma pessoa, não de uma estrutura. O escritório de processos interno garante continuidade independente de quem ocupa o cargo de patrocinador. Suas funções: capacitar multiplicadores internos, manter o ciclo de revisão ativo, criar indicadores que tornam o processo visível para a organização. Uma consultoria externa pode mapear — não pode substituir a capacidade interna de implementar e sustentar. A sustentabilidade é sempre interna.<div class="qth">Capote (2013) · Escritório de Processos · Slide 11, Aula 3</div></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">3</div><div class="qc"><div class="qphase">PROPOSTA · Plano de 90 dias</div><p class="q-text">Com R$ 80.000, você não pode implementar 47 processos. Descreva o kaizen event do primeiro processo escolhido: quem participa, quantos dias dura, qual é o entregável concreto e como o resultado é comunicado ao Conselho como evidência de progresso.</p></div><span class="qtog">▼</span><div class="qrev"><strong>Proposta ideal:</strong> (1) Escolher 1 processo pelo score SEFTI — não 47; (2) Kaizen event de 3–5 dias com as pessoas que operam o processo (não apenas gestores), facilitado por alguém interno ou pelo consultor como facilitador; (3) Entregável: processo documentado, equipe treinada E executando o novo fluxo — não um fluxograma em PDF; (4) KPI público e visível ao Conselho: % de conformidade nos primeiros 30 dias após o kaizen; (5) Dono do processo formalmente designado com performance vinculada ao indicador.<div class="qth">Kaizen Event · SEFTI · Gestão Visual · Slide 9, Aula 2</div></div></div>
+<div class="cnav"><button class="cbtn" onclick="switchTab('questoes')">← Questões</button><button class="cbtn p" onclick="switchTab('gabarito')">Gabarito →</button></div>
+</div>
+
+<!-- GABARITO CASO 1 -->
+<div class="tab-panel" data-tab="gabarito">
+<div class="ch-hero"><span class="sec-label">CASO 02 · GABARITO DO PROFESSOR</span><div class="ctitle">Síntese, respostas e pergunta-bomba</div></div>
+<div class="ibox danger"><span>🔒</span><div>Uso exclusivo do professor.</div></div>
+<h2 class="s2"><span class="sn">G.1</span> Gabarito das Questões Individuais</h2>
+<div class="gbox">
+<div class="gtitle">RESPOSTAS ESPERADAS</div>
+<div class="gi"><div class="gq">Q1 — Fase de ruptura no Ciclo BPM</div><p class="ga">Fases 1 (Planejamento), 2 (Análise/AS-IS) e 3 (Desenho/TO-BE): realizadas com qualidade técnica documentável. Fase 4 (Implementação): não realizada — nenhum responsável designado, nenhum cronograma de transição, nenhum orçamento para BPMS, nenhuma instrução para as chefias intermediárias. Fases 5 (Monitoramento) e 6 (Refinamento): consequências diretas — não havia nada a monitorar nem a refinar. O ciclo foi interrompido no exato momento em que deveria começar a produzir resultado.</p><div class="gref">BPM CBOK · 6 Fases · Slides 2–3, Aula 2</div></div>
+<div class="gi"><div class="gq">Q2 — Violação da macroetapa 6</div><p class="ga">A macroetapa 6 (Finalizar e validar) exige que "todos concordem com o fluxo" — e "todos" inclui os colaboradores que executam o processo diariamente. A reunião de aprovação contou apenas com gestores. Consequência no HUSC: nenhum colaborador operacional reconhecia o TO-BE como algo que lhe dissesse respeito. O processo aprovado foi desenhado para uma abstração da organização, não para a organização real com suas exceções, gargalos informais e resistências cotidianas.</p><div class="gref">7 Macroetapas · Etapa 6 · Slide 4, Aula 2</div></div>
+<div class="gi"><div class="gq">Q3 — Reação vs. transferência (Kirkpatrick)</div><p class="ga">L1 (Reação) mede satisfação com o curso — o quanto os participantes gostaram. L3 (Transferência) mede se o treinamento mudou a prática diária. É perfeitamente possível ter 9,2 em L1 e zero em L3 quando o ambiente de trabalho não muda: a habilidade aprendida não encontra estrutura organizacional para ser exercida. O depoimento da técnica de enfermagem demonstra exatamente isso: aprendeu tudo no workshop, voltou ao setor, a chefe disse "continue igual". O treinamento sem mudança de contexto tem eficácia próxima de zero.</p><div class="gref">Kirkpatrick (1959) · Gestão de Mudança</div></div>
+<div class="gi"><div class="gq">Q4 — As 5 condições ausentes</div><p class="ga">(1) Dono do processo designado com autoridade formal e KPI pessoal vinculado; (2) Validação com operacionais — quem executa o processo deve co-criar o TO-BE, não apenas recebê-lo; (3) Contexto de trabalho preparado antes do treinamento — chefia intermediária alinhada antes que os técnicos sejam treinados; (4) Tecnologia pré-requisito disponível e testada — BPMS orçado e aprovado antes do go-live do novo processo; (5) Mecanismo de continuidade independente do patrocinador — escritório de processos interno ou comitê gestor com mandato formal.</p><div class="gref">Capote (2013) · Escritório de Processos · Slide 11, Aula 3</div></div>
+<div class="gi"><div class="gq">Q5 — Recomendação com SEFTI e Kaizen</div><p class="ga">Melhor resposta: versão da Opção A com abordagem radicalmente diferente — usar o mapeamento existente como diagnóstico, não jogar fora. Não a B (zero a zero desperdiça o mapeamento já feito) nem a C (recontrato sem mudança de escopo repete o fracasso). Critério SEFTI: escolher o processo com maior S+E e menor F. Kaizen event de 5 dias: equipe operacional co-criando o novo processo, entregável é o processo sendo executado — não um fluxograma. KPI: % de conformidade no primeiro mês, publicado para o Conselho.</p><div class="gref">SEFTI · Kaizen Event · Slides 8–9, Aula 2</div></div>
+</div>
+<h2 class="s2"><span class="sn">G.2</span> Pergunta-Bomba para o Plenário</h2>
+<div class="gbox" style="border-top-color:var(--danger)">
+<div class="gtitle">PARA O PROFESSOR — USAR NO FECHAMENTO</div>
+<p class="ga" style="font-style:italic;color:var(--cream)">"A consultoria entregou o que foi contratado — ou o que o hospital precisava? Qual é a diferença entre escopo de contrato e escopo de transformação?"</p>
+<p class="ga">Esta pergunta não tem resposta única. O objetivo é que o grupo articule que o HUSC não sabia comprar o que precisava — e que isso é tão responsabilidade do comprador quanto do vendedor. A síntese: a consultoria externa pode mapear, mas não pode sustentar. O escritório de processos interno é o único mecanismo capaz de manter o ciclo BPM vivo quando os consultores saem. Uma organização que terceiriza o BPM completamente terceiriza também sua capacidade de aprender e mudar.</p>
+<div class="gref">Capote (2013) · Escritório de Processos · Slide 11, Aula 3</div>
+</div>
+<div class="cnav"><button class="cbtn" onclick="prevCase()">← Caso 01</button><button class="cbtn p" onclick="nextCase()">Caso 03 →</button></div>
+</div><!-- /gabarito caso 1 -->
+</div><!-- /case-1 -->
+
+<!-- ═══════════════════ CASO 2 ═══════════════════ -->
+<div id="case-2" style="display:none">
+
+<!-- NARRATIVA CASO 2 -->
+<div class="tab-panel active" data-tab="narrativa">
+<div class="ch-hero"><div class="ch-acc">03</div>
+<span class="sec-label">CASO 03 · AULA 3 · GESTÃO DE PROJETOS E QUALIDADE</span>
+<div class="ctitle">"O Projeto Perfeito no Papel"</div>
+<div class="ctagline">Quando a metodologia estava correta — e os riscos errados foram gerenciados.</div>
+</div>
+<div class="ibox gold"><span>⏱</span><div><strong style="color:var(--gold)">Dinâmica:</strong> 50 min — 10 min leitura → 20 min questões individuais → 15 min grupos com votação da melhor proposta → 5 min plenário e fechamento do curso.</div></div>
+
+<h2 class="s2"><span class="sn">1.1</span> O Hospital e o Problema dos Cancelamentos</h2>
+<p class="lead">O <strong class="hl">Complexo Hospitalar Nossa Senhora da Graça (CHNSG)</strong> é uma rede privada com quatro unidades na Região Metropolitana de São Paulo, totalizando 1.200 leitos. A unidade central, com 600 leitos e 12 salas cirúrgicas, é referência em oncologia e ortopedia. Em 2022, o núcleo de qualidade identificou: taxa de cancelamento cirúrgico chegando a 18% — contra benchmark Lean de menos de 5% e meta interna de 8%.</p>
+<p>Cada cirurgia cancelada representa, em média, R$ 8.000 em receita não realizada, risco de litígio, custo de oportunidade de sala ociosa e impacto reputacional. Com 400 cirurgias mensais e 18% de cancelamento: 72 cancelamentos/mês → R$ 576.000/mês de receita perdida.</p>
+<p>As causas identificadas eram diversas: falta de equipamento esterilizado, exames pré-operatórios ausentes, paciente sem jejum correto, atraso em cirurgia anterior — e a causa mais frequente e difícil: <strong class="hl">cirurgião que cancela na véspera sem justificativa documentada</strong>.</p>
+
+<div class="stats">
+  <div class="stat"><span class="stat-v red">18%</span><span class="stat-l">cancelamento inicial</span></div>
+  <div class="stat"><span class="stat-v">400</span><span class="stat-l">cirurgias/mês</span></div>
+  <div class="stat"><span class="stat-v red">72</span><span class="stat-l">cancelamentos/mês</span></div>
+  <div class="stat"><span class="stat-v red">R$576k</span><span class="stat-l">receita perdida/mês</span></div>
+  <div class="stat"><span class="stat-v">R$520k</span><span class="stat-l">orçamento do projeto</span></div>
+  <div class="stat"><span class="stat-v red">22%</span><span class="stat-l">cancelamento ao final</span></div>
+</div>
+
+<h2 class="s2"><span class="sn">1.2</span> O Projeto — O Que Estava Certo</h2>
+<div class="grid2">
+  <div class="gc gg"><div class="gc-t">✓ O que foi feito corretamente</div><p class="gc-d">Gerente de projeto Dra. Fernanda Silveira — certificada PMP, 12 anos de experiência. Escopo aprovado por 8 áreas. Cronograma com marcos mensais. Registro de riscos com 12 itens. Reuniões quinzenais de status com o diretor operacional. Treinamento de 40 profissionais no checklist OMS. Plano de comunicação com boletins mensais.</p></div>
+  <div class="gc gr"><div class="gc-t">✗ O que não estava no plano</div><p class="gc-d">Resistência do corpo cirúrgico — classificada como "baixa probabilidade" pelo diretor médico que liderava os resistentes. Integração de sistemas estimada em 3 meses, realizada em 11. Turnover de 3 coordenadoras de enfermagem que eram "donas" de 2 processos críticos. Saída do patrocinador no mês 8. Surto de gripe no bloco cirúrgico por 6 semanas (meses 10–11).</p></div>
+</div>
+
+<h2 class="s2"><span class="sn">1.3</span> Os 4 Riscos que Afundaram o Projeto</h2>
+<div class="grid2">
+  <div class="gc gw"><div class="gc-n">R1</div><div class="gc-t">Resistência Cirúrgica — Avaliada com Conflito de Interesse</div><p class="gc-d">O risco estava no registro — classificado como "baixa probabilidade" pelo diretor médico, que era simultaneamente o patrocinador e o líder do corpo cirúrgico resistente. Nas primeiras 4 semanas, 7 dos 12 cirurgiões principais recusaram assinar o checklist, alegando "burocracia que atrasa a indução anestésica".</p><span class="gc-sub">Erro: quem avalia o risco não pode ter interesse no resultado da avaliação.</span></div>
+  <div class="gc gw"><div class="gc-n">R2</div><div class="gc-t">Dependência de TI — Subestimada em 8 Meses</div><p class="gc-d">O TO-BE dependia de integração entre sistema de agendamento ambulatorial e sistema do bloco cirúrgico. TI estimou 3 meses. Durou 11 meses — e o projeto encerrou antes. O novo processo nunca pôde ser operacionalizado porque a tecnologia que o suportaria simplesmente não existia no prazo.</p><span class="gc-sub">Erro: processo TO-BE não pode depender de tecnologia ainda inexistente.</span></div>
+  <div class="gc gw"><div class="gc-n">R3</div><div class="gc-t">Turnover dos Donos dos Processos</div><p class="gc-d">Três coordenadoras de enfermagem — Mariana (M5), Júlia (M7) e Patricia (M9) — eram responsáveis formais por dois processos críticos. Cada uma saiu por razão diferente. O conhecimento sobre os processos redesenhados foi embora com elas — documentação insuficiente para transição.</p><span class="gc-sub">Erro: conhecimento sobre o processo não documentado pertence à pessoa, não à organização.</span></div>
+  <div class="gc gw"><div class="gc-n">R4</div><div class="gc-t">Troca de Patrocinador — O Projeto Zumbi</div><p class="gc-d">O diretor operacional foi headhunted por um concorrente e saiu no mês 8. Seu substituto não via o projeto como prioridade. Reuniões quinzenais começaram a ser canceladas. O orçamento foi contingenciado em novembro. O projeto continuou existindo formalmente por 6 meses sem patrocinador real — consumindo recursos sem entregar valor.</p><span class="gc-sub">Erro: projeto que depende de patrocinador único, sem mecanismo de continuidade, é estruturalmente frágil.</span></div>
+</div>
+
+<h2 class="s2"><span class="sn">1.4</span> O Desfecho e o Desafio Atual</h2>
+<p>O projeto "Excelência Cirúrgica" encerrou no mês 14 com cancelamento em <strong class="hl" style="color:var(--danger)">22% — quatro pontos acima do ponto de partida</strong>. Dos 5 processos redesenhados, 2 foram parcialmente implementados, 2 nunca saíram do papel e 1 foi implementado mas revertido após a saída da coordenadora Mariana. Custo total: R$ 520.000.</p>
+<p>A nova diretora operacional, Dra. Camila Torres, tem 90 dias para apresentar ao conselho um plano de recuperação. O conselho quer saber: quanto custou o fracasso? Quando o próximo ciclo se paga? E: qual a garantia de que desta vez será diferente?</p>
+
+<div class="dilema-box">
+<div class="dlabel">O DILEMA CENTRAL</div>
+<div class="dtext">A Dra. Camila tem 90 dias, R$ 80.000 e uma equipe que perdeu a confiança em projetos de melhoria. O conselho quer um plano com ROI calculado e prazo de payback. Os cirurgiões resistentes ainda estão lá. Os sistemas ainda não estão integrados. Três das cinco donas de processo saíram. O que você faria nos primeiros 90 dias — e como provaria ao conselho que desta vez será diferente?</div>
+</div>
+<div class="cnav"><button class="cbtn" onclick="closeViewer()">← Casos</button><button class="cbtn p" onclick="switchTab('personagens')">Personagens →</button></div>
+</div><!-- /narrativa caso 2 -->
+
+<!-- PERSONAGENS CASO 2 -->
+<div class="tab-panel" data-tab="personagens">
+<div class="ch-hero"><span class="sec-label">CASO 03 · PERSONAGENS</span><div class="ctitle">Os atores do fracasso</div></div>
+<div class="pgrid">
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--gold)">F</div><div><div class="pname">Dra. Fernanda Silveira</div><div class="prole">Gerente de Projeto PMP · 12 anos de exp.</div></div></div><div class="pb"><div class="pquote">"A metodologia estava correta. Os riscos eram previsíveis — mas quem os avaliou tinha interesse em minimizá-los."</div><p class="pstance">Tecnicamente impecável. Seu erro foi não questionar o conflito de interesse na avaliação do R1 — deixar o patrocinador avaliar a resistência da sua própria equipe. Este é o ponto mais rico do caso.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--danger)">D</div><div><div class="pname">Dr. Adriano Dias</div><div class="prole">Diretor Médico · Patrocinador original</div></div></div><div class="pb"><div class="pquote">"Minha equipe é comprometida. A resistência ao checklist foi superestimada."</div><p class="pstance">Avaliou o R1 como "baixa probabilidade" — era simultaneamente o líder da equipe resistente. Clássico conflito de interesse técnico. Saiu para o concorrente no mês 8 levando consigo o patrocínio e parte da confiança das equipes.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--blue)">C</div><div><div class="pname">Dra. Camila Torres</div><div class="prole">Nova Diretora Operacional · 90 dias</div></div></div><div class="pb"><div class="pquote">"Herdei 22% de cancelamento, R$ 520k gastos e uma equipe que não acredita mais em projetos."</div><p class="pstance">Não criou o problema mas precisa resolvê-lo. Vantagem: não carrega o peso político do fracasso anterior. Desvantagem: não conhece as relações informais que bloqueiam cada processo no hospital.</p></div></div>
+  <div class="persona"><div class="ph"><div class="pav" style="background:var(--warn)">C</div><div><div class="pname">Dr. Carlos Motta</div><div class="prole">Cirurgião sênior · Líder dos resistentes</div></div></div><div class="pb"><div class="pquote">"Em 30 anos de cirurgia nunca precisei de papel para saber se o paciente é o correto."</div><p class="pstance">Resistência legítima e interessada. O checklist tornaria auditável seu comportamento — e o protegeria juridicamente. O argumento de virada, que ninguém tentou ainda, é exatamente o segundo ponto.</p></div></div>
+</div>
+<div class="cnav"><button class="cbtn" onclick="switchTab('narrativa')">← Narrativa</button><button class="cbtn p" onclick="switchTab('questoes')">Questões →</button></div>
+</div>
+
+<!-- QUESTÕES INDIVIDUAIS CASO 2 -->
+<div class="tab-panel" data-tab="questoes">
+<div class="ch-hero"><span class="sec-label">CASO 03 · QUESTÕES INDIVIDUAIS ESCRITAS</span><div class="ctitle">Responda antes da discussão em grupo</div><div class="ctagline">20 minutos · Individual · Caso de síntese — mobiliza as 3 aulas.</div></div>
+<div class="sq-intro">Este é o caso de síntese do curso. As questões mobilizam conceitos das três aulas: gestão de riscos (TCU, 2018), comunicação como processo, projetos versus processos (Moroni e Hansen, 2006) e modelo de maturidade BPM.</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q1</span><span class="sq-q">Para cada um dos 4 riscos (R1 a R4): (a) ele estava identificado no registro inicial? (b) em qual das 6 etapas de gestão de riscos (TCU, 2018) a falha ocorreu? (c) o que deveria ter sido feito diferente nessa etapa?</span></div>
+  <div class="sq-meta"><span class="tag c">Gestão de Riscos · TCU (2018) · 6 Etapas</span><span class="tag l">Análise profunda</span><span class="tag t">6 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="8" style="min-height:224px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ As 6 etapas: identificar → analisar → priorizar → atribuir → monitorar → reagir. Para cada risco: qual etapa falhou e por quê.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q2</span><span class="sq-q">O projeto tinha reuniões quinzenais de status. Defina 3 gatilhos de decisão objetivos (critérios de go/no-go baseados em KPIs ou eventos críticos) que deveriam ter constado no plano desde o início. Em que momento você teria encerrado ou pivotado o projeto?</span></div>
+  <div class="sq-meta"><span class="tag c">Controle de Projetos · PMBOK</span><span class="tag l">Síntese projetual</span><span class="tag t">4 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="6" style="min-height:168px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Exemplo de gatilho: "KPI principal fora da meta por 2 ciclos consecutivos → revisão de escopo obrigatória." Defina o gatilho, o evento que o aciona e a decisão que ele força.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q3</span><span class="sq-q">Calcule o ROI mensal potencial de reduzir o cancelamento de 22% para 5%. Apresente o cálculo passo a passo e defina o prazo de payback do plano de R$ 80.000 para a recuperação. Use esses números para construir o argumento para o Conselho.</span></div>
+  <div class="sq-meta"><span class="tag c">KPIs Financeiros · ROI de Processos</span><span class="tag l">Aplicação quantitativa</span><span class="tag t">3 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="5" style="min-height:140px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Dados: 400 cirurgias/mês. 22% = 88 cancelamentos. 5% = 20 cancelamentos. Receita recuperada por cirurgia: R$ 8.000. Calcule: ganho potencial/mês → payback do plano de R$ 80k.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q4</span><span class="sq-q">O Dr. Carlos Motta diz: "Em 30 anos de cirurgia nunca precisei de papel para saber se o paciente é o correto." Elabore a resposta que a Dra. Camila deveria usar na primeira reunião com o corpo cirúrgico — reconhecendo a experiência do Dr. Carlos, mas reorientando o argumento.</span></div>
+  <div class="sq-meta"><span class="tag c">Comunicação como Processo · Resistência · Nogueira (2003)</span><span class="tag l">Avaliação e síntese</span><span class="tag t">4 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="5" style="min-height:140px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ O argumento de virada: o checklist não é para que o Dr. Carlos saiba — é para que fique documentado que ele verificou. Em caso de litígio, sem assinatura, o ônus da prova recai sobre o médico.</span></div>
+</div>
+
+<div class="sq">
+  <div class="sq-hdr"><span class="sq-n">Q5</span><span class="sq-q">Olhando os 3 casos do curso em conjunto: qual é o padrão comum que explica os 3 fracassos? O que cada hospital precisaria ter — em termos de estrutura permanente, não de projeto — para não estar em nenhum desses 3 cenários daqui a 2 anos?</span></div>
+  <div class="sq-meta"><span class="tag c">Síntese Curricular · Maturidade BPM · Escritório de Processos</span><span class="tag l">Síntese integrativa</span><span class="tag t">4 min</span></div>
+  <div class="sq-space"><textarea class="sq-textarea" rows="6" style="min-height:168px" placeholder="Escreva sua resposta aqui..."></textarea><span class="sq-hint">↳ Pense em termos de governança, não de projetos. O que é estrutural e permanente? O que garante que o ciclo de melhoria continua mesmo quando as pessoas mudam?</span></div>
+</div>
+
+<div class="cnav"><button class="cbtn" onclick="switchTab('personagens')">← Personagens</button><button class="cbtn p" onclick="switchTab('grupos')">Grupos →</button></div>
+</div>
+
+<!-- GRUPOS CASO 2 -->
+<div class="tab-panel" data-tab="grupos">
+<div class="ch-hero"><span class="sec-label">CASO 03 · DISCUSSÃO EM GRUPOS + VOTAÇÃO</span><div class="ctitle">O plano de 90 dias — e a votação da turma</div></div>
+<div class="ibox gold"><span>🎯</span><div><strong style="color:var(--gold)">Dinâmica diferenciada:</strong> Cada grupo apresenta seu plano de 90 dias em 3 minutos. A turma vota na proposta mais robusta — critério: exequível, com ROI calculado e com plano de riscos que inclui os 4 riscos do projeto anterior.</div></div>
+<div class="rgrid">
+  <div class="rcard"><div class="rh" style="background:rgba(201,168,76,.1)"><span class="rbadge" style="background:var(--gold);color:var(--black)">GRUPO 1</span></div><div class="rb"><div class="rname">Dra. Camila Torres — Nova Diretora</div><p class="robj">Apresenta o plano de 90 dias ao Conselho. Decide: reabrir projeto, partir para processo rotineiro ou híbrido? Qual o primeiro processo? Como garante que os 4 riscos anteriores não se repetem?</p><div class="rkey">Quando um projeto deve virar processo permanente? — Moroni &amp; Hansen (2006)</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(176,48,48,.1)"><span class="rbadge" style="background:var(--danger);color:var(--white)">GRUPO 2</span></div><div class="rb"><div class="rname">Dra. Fernanda Silveira — PMP</div><p class="robj">Defende que a metodologia estava correta e os 4 riscos eram previsíveis com melhor gestão. Propõe revisão do registro de riscos com lições aprendidas e novo ciclo com governança independente.</p><div class="rkey">As 6 etapas de gestão de riscos — o que foi violado em R1, R2, R3 e R4?</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(30,107,69,.1)"><span class="rbadge" style="background:var(--green);color:var(--white)">GRUPO 3</span></div><div class="rb"><div class="rname">Dr. Carlos Motta — Corpo Cirúrgico</div><p class="robj">Por que resistiram? O que teria garantido adesão desde o início? O que precisa ser diferente no novo plano para que o corpo cirúrgico seja aliado, não obstáculo?</p><div class="rkey">Comunicação como processo — co-criação versus imposição. Qual é o argumento que não foi usado?</div></div></div>
+  <div class="rcard"><div class="rh" style="background:rgba(26,58,92,.1)"><span class="rbadge" style="background:var(--blue);color:var(--white)">GRUPO 4</span></div><div class="rb"><div class="rname">Conselho de Administração</div><p class="robj">R$ 520k perdidos, cancelamento piorou. Qual o ROI do próximo plano? Quando se paga? Que garantias são estruturais — não dependentes de uma única pessoa?</p><div class="rkey">Calcule: 400 cirurgias × 22% cancelamento × R$ 8.000 por cancelamento = ? Quanto seria com 5%?</div></div></div>
+</div>
+<div class="tbar"><span class="tlbl">TEMPORIZADOR</span><span class="tdisp" id="t2">15:00</span><div class="tbtns"><button class="tbtn" onclick="setTimer(2,15)">15</button><button class="tbtn" onclick="setTimer(2,10)">10</button><button class="tbtn run" id="tb2" onclick="toggleTimer(2)">▶ Iniciar</button></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">1</div><div class="qc"><div class="qphase">ANÁLISE · Riscos e Conflito de Interesse</div><p class="q-text">O Risco R1 estava no registro — classificado como "baixa probabilidade" pelo diretor médico que era o próprio líder da equipe resistente. Que erro específico nas 6 etapas (TCU, 2018) esse procedimento representa? Como deveria ter sido feita a avaliação?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Resposta:</strong> Violação da Etapa 2 (Analisar) — a análise de probabilidade e severidade não pode ser feita por quem tem interesse no resultado. O avaliador e o stakeholder não podem ser a mesma pessoa. A avaliação do R1 deveria ter sido feita com os próprios cirurgiões (pesquisa anônima ou entrevista com facilitador externo) ou com base em benchmarks de outros hospitais que implementaram o mesmo checklist.<div class="qth">TCU/Brasil (2018) · Etapa 2 — Análise · Slides 5–6, Aula 3</div></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">2</div><div class="qc"><div class="qphase">ANÁLISE · Projeto Zumbi</div><p class="q-text">O projeto continuou por 6 meses sem patrocinador real. Quais sinais deveriam ter acionado a decisão de encerrar ou pivotar? O que impede os gestores de encerrar projetos que claramente fracassaram?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Resposta:</strong> Sinais de projeto zumbi: reuniões de status canceladas repetidamente sem reação; orçamento contingenciado sem prazo de desbloqueio; KPI principal piorando por dois ciclos consecutivos; saída do patrocinador sem substituto designado. O que impede o encerramento: viés de comprometimento ("já gastamos R$ 300k, não podemos parar agora"); ausência de critérios objetivos de go/no-go no plano original; medo de ser responsabilizado pelo fracasso. Solução: critérios de encerramento definidos na fase de planejamento, antes do problema.<div class="qth">PMBOK (2013) · Execução e Controle · Slides 3–4, Aula 3</div></div></div>
+<div class="qblock" onclick="toggleQ(this)"><div class="q-num">3</div><div class="qc"><div class="qphase">SÍNTESE · Arco dos 3 Casos</div><p class="q-text">Olhando os 3 casos juntos: qual é a causa raiz comum? O que os três hospitais precisariam ter — em termos de estrutura permanente — para não estar em nenhum desses cenários?</p></div><span class="qtog">▼</span><div class="qrev"><strong>Síntese:</strong> Os três casos compartilham a mesma causa raiz: <strong>ausência de governança processual estrutural</strong> — o escritório de processos interno. Sem ele: o Caso 1 não tem quem evite três culturas paralelas; o Caso 2 não tem quem transforme análise em implementação; o Caso 3 não tem quem mantenha o projeto vivo quando o patrocinador sai. A progressão é de maturidade: Caso 1 está no N1–N2, Caso 2 chegou ao N2–N3 no papel mas não na prática, Caso 3 tinha a ambição do N4 mas a arquitetura do N2. Maturidade não é conquistada com projetos — é construída com cultura, rotina e estrutura permanente.<div class="qth">Modelo de Maturidade BPM · Escritório de Processos · Capote (2013)</div></div></div>
+<div class="cnav"><button class="cbtn" onclick="switchTab('questoes')">← Questões</button><button class="cbtn p" onclick="switchTab('gabarito')">Gabarito →</button></div>
+</div>
+
+<!-- GABARITO CASO 2 -->
+<div class="tab-panel" data-tab="gabarito">
+<div class="ch-hero"><span class="sec-label">CASO 03 · GABARITO DO PROFESSOR</span><div class="ctitle">Síntese final e fechamento do curso</div></div>
+<div class="ibox danger"><span>🔒</span><div>Uso exclusivo do professor.</div></div>
+<h2 class="s2"><span class="sn">G.1</span> Gabarito das Questões Individuais</h2>
+<div class="gbox">
+<div class="gtitle">RESPOSTAS ESPERADAS</div>
+<div class="gi"><div class="gq">Q1 — Os 4 riscos e as 6 etapas</div><p class="ga"><strong>R1:</strong> identificado — violou Etapa 2 (Análise). Conflito de interesse do avaliador. <strong>R2:</strong> parcialmente identificado — violou Etapa 3 (Priorização): baixa prioridade para risco de 8 meses em projeto de 14 é incompatível com o cronograma. <strong>R3:</strong> não identificado — violou Etapa 1 (Identificação). Turnover de donos de processo é risco de projeto, não operacional — exige categoria específica. <strong>R4:</strong> não identificado — violou Etapa 1. Saída de patrocinador é o risco mais letal e menos documentado em registros hospitalares. Excelência: propõe como cada risco deveria ter sido avaliado e por quem.</p><div class="gref">TCU/Brasil (2018) · 6 Etapas · Slides 5–6, Aula 3</div></div>
+<div class="gi"><div class="gq">Q2 — Gatilhos de encerramento/pivotagem</div><p class="ga">Gatilhos mínimos: (1) KPI do cancelamento sem melhoria após 2 ciclos consecutivos → revisão de escopo obrigatória com aprovação do patrocinador; (2) Cancelamento de reunião de status por mais de 2 semanas → escalonamento ao Conselho; (3) Saída do patrocinador → suspensão formal do projeto até substituto designado com mesma autoridade. Excelência: introduz o conceito de "projeto zumbi" — que continua por inércia após todos os sinais de fracasso — e propõe que os critérios de encerramento sejam definidos na fase de planejamento, não descobertos durante a execução.</p><div class="gref">PMBOK (2013) · Fase de Planejamento · Slides 3–4, Aula 3</div></div>
+<div class="gi"><div class="gq">Q3 — Cálculo de ROI</div><p class="ga">Situação atual (22%): 400 × 22% = 88 cancelamentos × R$ 8.000 = R$ 704.000/mês perdidos. Meta (5%): 400 × 5% = 20 cancelamentos × R$ 8.000 = R$ 160.000/mês perdidos. Ganho potencial: R$ 704.000 − R$ 160.000 = <strong>R$ 544.000/mês</strong>. Payback do plano: R$ 80.000 ÷ R$ 544.000 = <strong>menos de 5 dias úteis de operação com a melhoria</strong>. Este é o argumento mais poderoso para o Conselho — o professor deve garantir que o Grupo 4 apresente esses números.</p><div class="gref">KPIs Financeiros de Processos · Slide 14, Aula 3</div></div>
+<div class="gi"><div class="gq">Q4 — Resposta ao Dr. Carlos Motta</div><p class="ga">Alta qualidade: reconhece a experiência ("você de fato sabe quem é o paciente") e redireciona o propósito do checklist ("o checklist não é para que você saiba — é para que fique documentado que você verificou"). O argumento de virada: sem assinatura, em caso de litígio, o Dr. Carlos não tem como provar que verificou qualquer item. O ônus da prova recai sobre quem não documentou. O checklist não o protege do erro clínico — o protege da acusação não comprovada de negligência. Checklist OMS: co-criado com cirurgiões de 8 países. Nenhum o rejeitou quando os cirurgiões foram protagonistas do design.</p><div class="gref">Nogueira (2003) · Comunicação como Processo · SBAR · Slide 7, Aula 3</div></div>
+<div class="gi"><div class="gq">Q5 — Síntese dos 3 casos</div><p class="ga">Padrão comum: ausência de governança processual estrutural. O Caso 1 não tem quem evite culturas paralelas. O Caso 2 não tem quem transforme análise em implementação. O Caso 3 não tem quem mantenha o projeto vivo sem patrocinador. O que cada hospital precisaria: (1) Escritório de processos ativo com mandato formal; (2) Modelo de maturidade como horizonte — onde estamos, para onde vamos, com que prazo; (3) Hoshin Kanri — cada melhoria conectada a objetivo estratégico, visível para toda a organização; (4) Gestão visual — o que está sendo melhorado precisa ser visto para ser sustentado. Maturidade não é projeto — é cultura e estrutura.</p><div class="gref">Capote (2013) · Modelo de Maturidade BPM N1→N5 · Hoshin Kanri · Slides 9–12, Aula 3</div></div>
+</div>
+<h2 class="s2"><span class="sn">G.2</span> Fechamento do Curso</h2>
+<div class="gbox" style="border-top-color:var(--green)">
+<div class="gtitle">FRASE DE ENCERRAMENTO E PERGUNTA FINAL</div>
+<p class="ga" style="font-style:italic;color:var(--cream);font-size:1rem">"Gestão de processos não é um projeto que se encerra. É uma decisão que se renova a cada ciclo — e cada A3 que vocês levarem daqui para a prática é esse ciclo começando."</p>
+<p class="ga" style="margin-top:.8rem">Retornar às respostas da Q5: "O que cada um de vocês escreveu como estrutura que seu hospital precisaria. O que você, especificamente, pode iniciar na semana que vem? Com quem? Com qual KPI para verificar em 30 dias?" Não responder — deixar como reflexão de ação conectada ao A3 de cada participante.</p>
+</div>
+<div class="cnav"><button class="cbtn" onclick="prevCase()">← Caso 02</button><button class="cbtn" onclick="closeViewer()">← Todos os Casos</button></div>
+</div><!-- /gabarito caso 2 -->
+</div><!-- /case-2 -->
+
+</div><!-- /vcontent -->
+</div><!-- /viewer -->
+
+<script>
+let cc=0,ct='narrativa';
+const tv=[900,900,900],tr=[false,false,false],ti=[null,null,null];
+const cl=[['Caso 01','O Hospital dos Três Turnos'],['Caso 02','O Mapa que Ninguém Olha'],['Caso 03','O Projeto Perfeito no Papel']];
+
+function openCase(i){cc=i;document.getElementById('landing').style.display='none';document.getElementById('viewer').classList.add('active');showCase(i);switchTab('narrativa');}
+function closeViewer(){document.getElementById('viewer').classList.remove('active');document.getElementById('landing').style.display='flex';window.scrollTo(0,0);}
+function showCase(i){[0,1,2].forEach(x=>document.getElementById('case-'+x).style.display='none');document.getElementById('case-'+i).style.display='block';cc=i;const[n,t]=cl[i];document.getElementById('vbarCase').innerHTML='<strong>'+n+'</strong> · '+t;document.getElementById('btnPrev').disabled=i===0;document.getElementById('btnNext').disabled=i===2;window.scrollTo(0,0);}
+function prevCase(){if(cc>0){showCase(cc-1);switchTab('narrativa');}}
+function nextCase(){if(cc<2){showCase(cc+1);switchTab('narrativa');}}
+
+function switchTab(tab){
+  ct=tab;
+  const map={narrativa:'Narrativa',personagens:'Personagens',questoes:'Questões Individuais',grupos:'Grupos',gabarito:'Gabarito'};
+  document.querySelectorAll('.vtab').forEach(b=>b.classList.toggle('active',b.textContent.trim()===map[tab]));
+  const ce=document.getElementById('case-'+cc);
+  if(!ce)return;
+  ce.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.tab===tab));
+  window.scrollTo(0,0);
+}
+
+function toggleQ(el){
+  const rev=el.querySelector('.qrev');
+  const open=el.classList.contains('open');
+  document.getElementById('vcontent').querySelectorAll('.qblock').forEach(q=>{q.classList.remove('open');q.querySelector('.qrev').classList.remove('visible');});
+  if(!open){el.classList.add('open');rev.classList.add('visible');}
+}
+
+function setTimer(i,m){tv[i]=m*60;clearInterval(ti[i]);tr[i]=false;const b=document.getElementById('tb'+i);b.textContent='▶ Iniciar';b.classList.remove('run');updT(i);}
+function toggleTimer(i){
+  const b=document.getElementById('tb'+i);
+  if(tr[i]){clearInterval(ti[i]);tr[i]=false;b.textContent='▶ Continuar';b.classList.remove('run');}
+  else{tr[i]=true;b.textContent='⏸ Pausar';b.classList.add('run');ti[i]=setInterval(()=>{if(tv[i]<=0){clearInterval(ti[i]);tr[i]=false;b.textContent='⏱ Encerrado';b.classList.remove('run');document.getElementById('t'+i).style.color='var(--danger)';return;}tv[i]--;updT(i);},1000);}
+}
+function updT(i){const m=Math.floor(tv[i]/60).toString().padStart(2,'0');const s=(tv[i]%60).toString().padStart(2,'0');document.getElementById('t'+i).textContent=m+':'+s;}
+
+document.addEventListener('keydown',e=>{if(document.getElementById('viewer').classList.contains('active')){if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight'&&!e.target.matches('textarea,input'))nextCase();if(e.key==='ArrowLeft'&&!e.target.matches('textarea,input'))prevCase();}});
+</script>
+</body>
+</html>
